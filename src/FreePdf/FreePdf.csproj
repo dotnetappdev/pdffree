@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
+    <Description>FreePdf: open, view and convert PDFs from .NET Framework and .NET. Batteries included (PDFium + SkiaSharp).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreePdf.Core\FreePdf.Core.csproj" />
+    <ProjectReference Include="..\FreePdf.Pdfium\FreePdf.Pdfium.csproj" />
+    <ProjectReference Include="..\FreePdf.Skia\FreePdf.Skia.csproj" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+</Project>

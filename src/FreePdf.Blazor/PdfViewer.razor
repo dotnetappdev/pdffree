@@ -1,0 +1,32 @@
+@implements IDisposable
+@inject IPdfEngine Engine
+@inject IPdfRenderer Renderer
+
+<div class="freepdf-viewer @CssClass">
+    @if (_error != null)
+    {
+        <div class="freepdf-error" role="alert">@_error</div>
+    }
+    else if (_document != null)
+    {
+        @if (ShowToolbar)
+        {
+            <div class="freepdf-toolbar">
+                <button type="button" class="freepdf-prev" disabled="@(PageIndex <= 0)" @onclick="PreviousAsync" aria-label="Previous page">&#8249;</button>
+                <span class="freepdf-pageinfo">Page @(PageIndex + 1) of @_document.PageCount</span>
+                <button type="button" class="freepdf-next" disabled="@(PageIndex >= _document.PageCount - 1)" @onclick="NextAsync" aria-label="Next page">&#8250;</button>
+                <button type="button" class="freepdf-zoomout" @onclick="() => ZoomByAsync(1 / 1.25)" aria-label="Zoom out">&#8722;</button>
+                <span class="freepdf-zoom">@((int)Math.Round(Zoom * 100))%</span>
+                <button type="button" class="freepdf-zoomin" @onclick="() => ZoomByAsync(1.25)" aria-label="Zoom in">+</button>
+            </div>
+        }
+        @if (_imageSrc != null)
+        {
+            <img class="freepdf-page" src="@_imageSrc" alt="Page @(PageIndex + 1)" />
+        }
+        else
+        {
+            <div class="freepdf-loading">Loading…</div>
+        }
+    }
+</div>

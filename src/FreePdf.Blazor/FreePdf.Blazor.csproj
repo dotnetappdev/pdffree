@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Description>Blazor PdfViewer component for FreePdf. Renders on the server (Blazor Server / Interactive Server / static SSR).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+    <ProjectReference Include="..\FreePdf\FreePdf.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+/* Optional default styles: <link href="_content/FreePdf.Blazor/freepdf.css" rel="stylesheet" /> */
+.freepdf-viewer { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.freepdf-toolbar { display: flex; align-items: center; gap: .5rem; font: 14px system-ui, sans-serif; }
+.freepdf-toolbar button { min-width: 2rem; }
+.freepdf-page { max-width: 100%; box-shadow: 0 1px 4px rgba(0,0,0,.25); background: #fff; }
+.freepdf-error { color: #b00020; }

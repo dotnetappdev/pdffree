@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
+    <RootNamespace>FreePdf</RootNamespace>
+    <Description>FreePdf core API: documents, pages, render options and the engine/renderer abstractions. Has no native dependencies.</Description>
+  </PropertyGroup>
+</Project>

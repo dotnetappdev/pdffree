@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Description>ASP.NET Core integration for FreePdf: DI registration, page-image endpoints and a Razor tag helper for Razor Pages/MVC.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\FreePdf\FreePdf.csproj" />
+  </ItemGroup>
+</Project>
