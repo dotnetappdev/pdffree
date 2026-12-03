@@ -7,7 +7,7 @@ namespace FreePdf.Tests
 {
     /// <summary>
     /// Builds small, valid PDFs in memory so tests need no binary fixtures. Text uses the standard
-    /// Helvetica font, which every PDF reader (including PDFium) has built in.
+    /// Helvetica font, which FreePdf substitutes with the bundled Liberation Sans.
     /// </summary>
     public sealed class TestPdf
     {

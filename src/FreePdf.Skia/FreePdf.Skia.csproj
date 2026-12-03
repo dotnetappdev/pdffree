@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
-    <Description>SkiaSharp renderer for FreePdf: pages to PNG/JPEG/WebP or SKBitmap, and images to PDF.</Description>
+    <Description>FreePdf's rendering engine: draws pages parsed by FreePdf.Parsing with SkiaSharp; encodes PNG/JPEG/WebP; writes images to PDF.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\FreePdf.Core\FreePdf.Core.csproj" />
+    <ProjectReference Include="..\FreePdf.Parsing\FreePdf.Parsing.csproj" />
     <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 </Project>

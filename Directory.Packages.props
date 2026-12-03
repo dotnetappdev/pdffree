@@ -3,13 +3,11 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <!-- .NET Framework 4.6.2 polyfill (tuples) -->
+    <PackageVersion Include="System.ValueTuple" Version="4.5.0" />
     <!-- Rendering -->
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
-    <!-- PDF parsing/rasterising (native binaries only; managed bindings live in FreePdf.Pdfium) -->
-    <PackageVersion Include="bblanchon.PDFium.Win32" Version="160.0.8193" />
-    <PackageVersion Include="bblanchon.PDFium.Linux" Version="160.0.8193" />
-    <PackageVersion Include="bblanchon.PDFium.macOS" Version="160.0.8193" />
     <!-- Blazor -->
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="8.0.11" />
     <!-- Tests -->

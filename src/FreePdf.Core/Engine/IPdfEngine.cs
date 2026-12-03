@@ -2,7 +2,7 @@ namespace FreePdf.Engine
 {
     /// <summary>
     /// A PDF parser/rasteriser back end. Applications normally use a ready-made engine
-    /// (for example <c>FreePdf.Pdfium.PdfiumEngine</c>); implement this to plug in another one.
+    /// (for example <c>FreePdf.Skia.FreePdfEngine</c>); implement this to plug in another one.
     /// </summary>
     public interface IPdfEngine
     {

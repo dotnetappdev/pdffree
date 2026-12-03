@@ -23,7 +23,7 @@ FreePdf follows [Semantic Versioning 2.0](https://semver.org/). All packages in 
 
 ## Rules for the public API
 
-- No SkiaSharp or PDFium types in `FreePdf.Core`. The core uses `PdfSize` and `PdfColor`, so the renderer and engine can change without breaking callers. SkiaSharp types appear only in `FreePdf.Skia`.
+- No SkiaSharp or `FreePdf.Parsing` types in `FreePdf.Core`. The core uses `PdfSize` and `PdfColor`, so the renderer and engine can change without breaking callers. SkiaSharp types appear only in `FreePdf.Skia`.
 - Add overloads or optional parameters on **new** overloads. Don't add parameters to existing methods, because that breaks binary compatibility.
 - Option types (`RenderOptions`, `PdfLoadOptions`, `FreePdfOptions`) are classes with settable properties, so new options are additive.
 - New interface members are breaking. Extend through new interfaces (for example `IPdfEngine2`) or extension methods.
@@ -39,6 +39,12 @@ FreePdf follows [Semantic Versioning 2.0](https://semver.org/). All packages in 
 - Current: `netstandard2.0` (covers .NET Framework 4.6.1+, Mono, Xamarin, Unity), `net462` (so .NET Framework gets the native-asset build targets), and `net8.0`.
 - New .NET LTS releases are added in a minor release. A framework is dropped only in a major release, and no earlier than when Microsoft ends its support.
 
-## Native dependencies
+## `FreePdf.Parsing`
 
-PDFium (`bblanchon.PDFium.*`) and SkiaSharp versions are pinned in `Directory.Packages.props`. Patch updates are fine in any release. An update that changes rendering output noticeably is called out in the changelog, and if it breaks behaviour it waits for a major release.
+`FreePdf.Parsing` is public so that advanced users can read objects and content streams directly. Until 1.0 its API may change in any minor release. From 1.0 it follows the same rules as the other packages.
+
+Rendering output is not part of the compatibility contract. A fix that makes a page look more like the PDF specification says it should can ship in a patch release.
+
+## Dependencies
+
+SkiaSharp versions are pinned in `Directory.Packages.props`. Patch updates are fine in any release. An update that changes rendering output noticeably is called out in the changelog, and if it breaks behaviour it waits for a major release.

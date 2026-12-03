@@ -1,6 +1,5 @@
 using System;
 using FreePdf.Engine;
-using FreePdf.Pdfium;
 using FreePdf.Skia;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -18,7 +17,7 @@ namespace FreePdf.Blazor
                 throw new ArgumentNullException(nameof(services));
             }
 
-            services.TryAddSingleton<IPdfEngine>(PdfiumEngine.Shared);
+            services.TryAddSingleton<IPdfEngine>(FreePdfEngine.Shared);
             services.TryAddSingleton<SkiaPdfRenderer>();
             services.TryAddSingleton<IPdfRenderer>(sp => sp.GetRequiredService<SkiaPdfRenderer>());
             return services;

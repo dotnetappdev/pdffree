@@ -8,7 +8,7 @@ namespace FreePdf.Blazor
     /// <summary>
     /// Shows one page of a PDF at a time with page and zoom controls.
     /// Pages are rendered with the registered <see cref="IPdfRenderer"/> and sent to the browser as PNG data URIs,
-    /// so it needs a server render mode (PDFium is native code and does not run in WebAssembly).
+    /// so it needs a server render mode for now (see the README for WebAssembly).
     /// </summary>
     public partial class PdfViewer
     {

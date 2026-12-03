@@ -3,12 +3,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
-using FreePdf.Pdfium;
+using FreePdf.Skia;
 using Xunit;
 
 namespace FreePdf.Tests
 {
-    public class PdfiumEngineTests
+    public class EngineTests
     {
         [Fact]
         public void Load_ValidPdf_ReportsPageCount()
@@ -77,7 +77,7 @@ namespace FreePdf.Tests
         [Fact]
         public void Load_TruncatedPdf_DoesNotCrash()
         {
-            // PDFium can often recover a truncated file; either outcome is fine as long as it is not a crash.
+            // The reader repairs truncated files where it can; either outcome is fine as long as it is not a crash.
             var full = TestPdf.ThreePages();
             for (var length = 16; length < full.Length; length += full.Length / 10)
             {
@@ -98,8 +98,8 @@ namespace FreePdf.Tests
         [Fact]
         public void Engine_HasName_AndSharedInstance()
         {
-            PdfiumEngine.Shared.Name.Should().Be("PDFium");
-            PdfiumEngine.Shared.Should().BeSameAs(PdfiumEngine.Shared);
+            FreePdfEngine.Shared.Name.Should().Be("FreePdf");
+            FreePdfEngine.Shared.Should().BeSameAs(FreePdfEngine.Shared);
         }
 
         [Fact]

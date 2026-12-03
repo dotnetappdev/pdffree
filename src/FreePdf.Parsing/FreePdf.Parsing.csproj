@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
+    <Description>FreePdf's own PDF reader, written in C# with no native code: file structure and repair, filters, encryption, fonts (TrueType, CFF, Type 1, Type 3), colour spaces and a content-stream interpreter.</Description>
+    <!-- The low-level object model is public so advanced callers can read raw PDF structures; it may change in minor versions before 1.0. -->
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\Data\*.gz" LogicalName="FreePdf.Fonts.%(Filename)%(Extension)" />
+    <None Include="Fonts\Data\*.txt" Pack="true" PackagePath="licenses\" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.ValueTuple" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreePdf.Core\FreePdf.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FreePdf.Skia" />
+    <InternalsVisibleTo Include="FreePdf.Tests" />
+  </ItemGroup>
+</Project>

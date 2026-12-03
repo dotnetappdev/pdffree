@@ -1,6 +1,5 @@
 using System;
 using FreePdf.Engine;
-using FreePdf.Pdfium;
 using FreePdf.Skia;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -11,7 +10,7 @@ namespace FreePdf.AspNetCore
     public static class ServiceCollectionExtensions
     {
         /// <summary>
-        /// Registers <see cref="IPdfEngine"/> (PDFium), <see cref="IPdfRenderer"/> and <see cref="SkiaPdfRenderer"/> (SkiaSharp)
+        /// Registers <see cref="IPdfEngine"/> (FreePdf's own engine), <see cref="IPdfRenderer"/> and <see cref="SkiaPdfRenderer"/> (SkiaSharp)
         /// and <see cref="FreePdfOptions"/>. Existing registrations are kept, so you can replace any of them.
         /// </summary>
         public static IServiceCollection AddFreePdf(this IServiceCollection services, Action<FreePdfOptions>? configure = null)
@@ -27,7 +26,7 @@ namespace FreePdf.AspNetCore
                 services.Configure(configure);
             }
 
-            services.TryAddSingleton<IPdfEngine>(PdfiumEngine.Shared);
+            services.TryAddSingleton<IPdfEngine>(FreePdfEngine.Shared);
             services.TryAddSingleton<SkiaPdfRenderer>();
             services.TryAddSingleton<IPdfRenderer>(sp => sp.GetRequiredService<SkiaPdfRenderer>());
             return services;
