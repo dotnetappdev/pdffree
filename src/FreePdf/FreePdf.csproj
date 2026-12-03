@@ -1,12 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
-    <Description>FreePdf: open, view and convert PDFs from .NET Framework and .NET. Batteries included: FreePdf's own parser and renderer, drawn with SkiaSharp.</Description>
+    <Description>FreePdf: open, view, convert and create PDFs from .NET Framework and .NET. Batteries included: FreePdf's own parser, renderer, layout engine and invoice/letter builders.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\FreePdf.Core\FreePdf.Core.csproj" />
     <ProjectReference Include="..\FreePdf.Parsing\FreePdf.Parsing.csproj" />
     <ProjectReference Include="..\FreePdf.Skia\FreePdf.Skia.csproj" />
+    <ProjectReference Include="..\FreePdf.Layout\FreePdf.Layout.csproj" />
+    <ProjectReference Include="..\FreePdf.Documents\FreePdf.Documents.csproj" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
 </Project>

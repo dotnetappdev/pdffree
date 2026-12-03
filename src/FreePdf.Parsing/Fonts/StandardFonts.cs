@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.IO;
-using System.IO.Compression;
 
 namespace FreePdf.Parsing.Fonts
 {
@@ -50,18 +48,7 @@ namespace FreePdf.Parsing.Fonts
         }
 
         private static TrueTypeFont? Load(string file) => Cache.GetOrAdd(file, f =>
-        {
-            using var stream = typeof(StandardFonts).Assembly.GetManifestResourceStream($"FreePdf.Fonts.{f}.ttf.gz");
-            if (stream == null)
-            {
-                return null;
-            }
-
-            using var gz = new GZipStream(stream, CompressionMode.Decompress);
-            using var ms = new MemoryStream();
-            gz.CopyTo(ms);
-            return TrueTypeFont.Load(ms.ToArray()) as TrueTypeFont;
-        });
+            BundledFonts.TryLoad(f) is byte[] data ? TrueTypeFont.Load(data) as TrueTypeFont : null);
 
         private static string Normalise(string? name)
         {

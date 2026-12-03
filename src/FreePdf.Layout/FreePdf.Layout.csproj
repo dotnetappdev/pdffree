@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
+    <Description>Create PDFs from code with a fluent layout API: text with wrapping and kerning, columns, rows, tables that paginate, images, headers, footers and page numbers. FreePdf's own PDF writer; fonts are embedded as subsets.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreePdf.Core\FreePdf.Core.csproj" />
+    <ProjectReference Include="..\FreePdf.Parsing\FreePdf.Parsing.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.ValueTuple" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FreePdf.Tests" />
+  </ItemGroup>
+</Project>

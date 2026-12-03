@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+
+namespace FreePdf.Documents
+{
+    /// <summary>Describes one line of an invoice, quote, credit note or receipt.</summary>
+    public sealed class LineItemDescriptor
+    {
+        internal string DescriptionValue { get; private set; } = string.Empty;
+
+        internal string? DetailValue { get; private set; }
+
+        internal decimal QuantityValue { get; private set; } = 1;
+
+        internal string? UnitValue { get; private set; }
+
+        internal decimal UnitPriceValue { get; private set; }
+
+        internal decimal? TaxRateValue { get; private set; }
+
+        internal decimal DiscountPercent { get; private set; }
+
+        /// <summary>What is being charged for.</summary>
+        public LineItemDescriptor Description(string description)
+        {
+            DescriptionValue = description ?? throw new ArgumentNullException(nameof(description));
+            return this;
+        }
+
+        /// <summary>A second, smaller line under the description, such as a date range or SKU.</summary>
+        public LineItemDescriptor Detail(string detail)
+        {
+            DetailValue = detail;
+            return this;
+        }
+
+        /// <summary>The quantity (default 1). Negative quantities are allowed for refunds.</summary>
+        public LineItemDescriptor Quantity(decimal quantity, string? unit = null)
+        {
+            QuantityValue = quantity;
+            UnitValue = unit;
+            return this;
+        }
+
+        /// <summary>The price of one unit, before tax.</summary>
+        public LineItemDescriptor UnitPrice(decimal price)
+        {
+            UnitPriceValue = price;
+            return this;
+        }
+
+        /// <summary>The tax rate in percent, such as 20 for 20% VAT. Defaults to the document's default rate.</summary>
+        public LineItemDescriptor TaxRate(decimal percent)
+        {
+            if (percent < 0 || percent > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(percent), "Tax rates are percentages between 0 and 100.");
+            }
+
+            TaxRateValue = percent;
+            return this;
+        }
+
+        /// <summary>A discount on this line in percent.</summary>
+        public LineItemDescriptor Discount(decimal percent)
+        {
+            if (percent < 0 || percent > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(percent), "Discounts are percentages between 0 and 100.");
+            }
+
+            DiscountPercent = percent;
+            return this;
+        }
+    }
+
+    /// <summary>A calculated line: its net amount and tax rate.</summary>
+    public sealed class LineTotal
+    {
+        internal LineTotal(string description, decimal quantity, decimal unitPrice, decimal discount, decimal taxRate, decimal net)
+        {
+            Description = description;
+            Quantity = quantity;
+            UnitPrice = unitPrice;
+            DiscountPercent = discount;
+            TaxRate = taxRate;
+            Net = net;
+        }
+
+        /// <summary>The description.</summary>
+        public string Description { get; }
+
+        /// <summary>The quantity.</summary>
+        public decimal Quantity { get; }
+
+        /// <summary>The unit price.</summary>
+        public decimal UnitPrice { get; }
+
+        /// <summary>The line discount in percent.</summary>
+        public decimal DiscountPercent { get; }
+
+        /// <summary>The tax rate in percent.</summary>
+        public decimal TaxRate { get; }
+
+        /// <summary>Quantity × unit price less the line discount, rounded to the currency.</summary>
+        public decimal Net { get; }
+    }
+
+    /// <summary>The tax charged at one rate.</summary>
+    public sealed class TaxTotal
+    {
+        internal TaxTotal(decimal rate, decimal taxableAmount, decimal amount)
+        {
+            Rate = rate;
+            TaxableAmount = taxableAmount;
+            Amount = amount;
+        }
+
+        /// <summary>The rate in percent.</summary>
+        public decimal Rate { get; }
+
+        /// <summary>The amount the rate applies to, after discounts and including shipping taxed at this rate.</summary>
+        public decimal TaxableAmount { get; }
+
+        /// <summary>The tax.</summary>
+        public decimal Amount { get; }
+    }
+
+    /// <summary>
+    /// The totals of a document. Each line is rounded to the currency; tax is calculated per rate
+    /// on the sum of the lines at that rate (after any document discount) and then rounded.
+    /// </summary>
+    public sealed class DocumentTotals
+    {
+        internal DocumentTotals(IReadOnlyList<LineTotal> lines, decimal subtotal, decimal discount, decimal shipping, IReadOnlyList<TaxTotal> taxes, decimal paid)
+        {
+            Lines = lines;
+            Subtotal = subtotal;
+            Discount = discount;
+            Shipping = shipping;
+            Taxes = taxes;
+            foreach (var t in taxes)
+            {
+                Tax += t.Amount;
+            }
+
+            Total = subtotal - discount + shipping + Tax;
+            Paid = paid;
+            BalanceDue = Total - paid;
+        }
+
+        /// <summary>The calculated lines, in order.</summary>
+        public IReadOnlyList<LineTotal> Lines { get; }
+
+        /// <summary>The sum of the lines' net amounts.</summary>
+        public decimal Subtotal { get; }
+
+        /// <summary>The document-level discount.</summary>
+        public decimal Discount { get; }
+
+        /// <summary>Shipping, before tax.</summary>
+        public decimal Shipping { get; }
+
+        /// <summary>Tax per rate, lowest rate first; rates of 0% are left out.</summary>
+        public IReadOnlyList<TaxTotal> Taxes { get; }
+
+        /// <summary>All tax.</summary>
+        public decimal Tax { get; }
+
+        /// <summary>Subtotal − discount + shipping + tax.</summary>
+        public decimal Total { get; }
+
+        /// <summary>What has been paid already.</summary>
+        public decimal Paid { get; }
+
+        /// <summary>Total − paid.</summary>
+        public decimal BalanceDue { get; }
+    }
+}

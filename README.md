@@ -1,6 +1,6 @@
 # FreePdf
 
-Open, view and convert PDFs from **.NET Framework 4.6.2+**, **.NET 8+**, **Razor Pages/MVC** and **Blazor**.
+Open, view, convert **and create** PDFs from **.NET Framework 4.6.2+**, **.NET 8+**, **Razor Pages/MVC** and **Blazor**.
 
 - **Its own PDF engine.** FreePdf reads and draws PDFs with its own code (`FreePdf.Parsing`). It uses no other PDF library, managed or native.
 - **[SkiaSharp](https://github.com/mono/SkiaSharp) for drawing.** SkiaSharp is a 2D graphics library. FreePdf uses it to fill paths, draw glyph outlines and images, encode PNG/JPEG/WebP, and write image-only PDFs.
@@ -15,6 +15,8 @@ Open, view and convert PDFs from **.NET Framework 4.6.2+**, **.NET 8+**, **Razor
 | `FreePdf.Core` | netstandard2.0, net462, net8.0 | API and abstractions only (`PdfDocument`, `PdfPage`, `IPdfRenderer`, `IPdfEngine`); no dependencies |
 | `FreePdf.Parsing` | netstandard2.0, net462, net8.0 | The PDF reader: objects, filters, encryption, fonts, content streams, text extraction. Fully managed; no SkiaSharp |
 | `FreePdf.Skia` | netstandard2.0, net462, net8.0 | `FreePdfEngine` (draws pages with SkiaSharp), `SkiaPdfRenderer` (PNG/JPEG/WebP/`SKBitmap`), `SkiaPdfWriter` (images to PDF) |
+| `FreePdf.Layout` | netstandard2.0, net462, net8.0 | Create PDFs from code with a fluent layout API: text, columns, rows, tables, images, headers, footers, page numbers |
+| `FreePdf.Documents` | netstandard2.0, net462, net8.0 | Fluent invoices, quotes, credit notes, receipts and letters (including DIN 5008), built on `FreePdf.Layout` |
 | `FreePdf.AspNetCore` | net8.0 | `AddFreePdf()`, `MapFreePdf()` page-image endpoints, `<pdf-page>` tag helper |
 | `FreePdf.Blazor` | net8.0 | `<PdfViewer>` component |
 
@@ -37,6 +39,105 @@ string text = doc.GetPage(0).ExtractText();
 byte[] jpeg = PdfConverter.PageToImage(File.OpenRead("report.pdf"), 0, new RenderOptions { Format = ImageFormat.Jpeg });
 PdfConverter.ImagesToPdf(new[] { "scan1.png", "scan2.png" }, "scans.pdf");
 ```
+
+## Creating PDFs
+
+`FreePdf.Layout` describes a document as nested containers, and FreePdf lays it out and splits it into pages. Every container holds one thing. Decorators such as `Padding`, `Background`, `Border` and `AlignRight` return a new container for their content. `Text`, `Column`, `Row`, `Table`, `Image` and `LineHorizontal` fill a container.
+
+```csharp
+using FreePdf.Layout;
+
+byte[] pdf = Document.Create(doc => doc
+    .Title("Quarterly report")
+    .Page(page =>
+    {
+        page.Size(PageSize.A4).Margin(2, Unit.Centimetre);
+        page.DefaultTextStyle(s => s.FontSize(10));
+
+        page.Header().BorderBottom(1, "#1E88E5").PaddingBottom(4).Row(row =>
+        {
+            row.RelativeItem().Text("Quarterly report").FontSize(18).Bold();
+            row.ConstantItem(80).Image(logoBytes);
+        });
+
+        page.Content().Column(col =>
+        {
+            col.Spacing(10);
+            col.Item().Text(t =>
+            {
+                t.Span("Revenue grew ");
+                t.Span("12%").Bold().FontColor("#2E7D32");
+                t.Span(" on the previous quarter.");
+            });
+            col.Item().Table(table =>
+            {
+                table.ColumnsDefinition(c => c.RelativeColumn().ConstantColumn(80));
+                table.Header(h =>
+                {
+                    h.Cell().Background("#EEEEEE").Padding(4).Text("Region").Bold();
+                    h.Cell().Background("#EEEEEE").Padding(4).Text("Sales").Bold().AlignRight();
+                });
+                foreach (var r in regions)
+                {
+                    table.Cell().Padding(4).Text(r.Name);
+                    table.Cell().Padding(4).Text(r.Sales.ToString("N0")).AlignRight();
+                }
+            });
+            col.Item().PageBreak();
+            col.Item().Hyperlink("https://example.com").Text("Full figures online").Underline();
+        });
+
+        page.Footer().AlignCenter().Text(t => { t.Span("Page "); t.CurrentPageNumber(); t.Span(" of "); t.TotalPages(); });
+    }))
+    .GeneratePdf();
+```
+
+Text wraps and justifies, uses the fonts' kerning, and splits between lines across pages. Columns split between and within items. Tables repeat their header rows on every page and keep rows whole unless a row is taller than a page. `KeepTogether()` and `EnsureSpace()` control page breaks. Reusable parts implement `IComponent`.
+
+Fonts: `FontManager.Sans`, `Serif` and `Mono` are built in. `FontManager.Register(ttfBytes)` adds your own TrueType fonts. Only the glyphs a document uses are embedded, with a ToUnicode map so text can be searched and copied. Images can be JPEG or PNG, including transparency and interlacing.
+
+Not supported yet in layout:
+- complex-script shaping (Arabic, Hebrew, Indic) and right-to-left text;
+- ligatures and GPOS kerning (only the `kern` table is read);
+- CFF-based `.otf` fonts and font fallback;
+- row spans;
+- PDF/A.
+
+## Invoices, quotes, receipts and letters
+
+`FreePdf.Documents` builds complete business documents with a fluent API.
+
+```csharp
+using FreePdf.Documents;
+
+var invoice = Invoice.Create("INV-2026-0042")
+    .Issued(new DateTime(2026, 12, 3)).DueInDays(30)
+    .Seller(s => s.Name("Acme Studio Ltd").Address("1 High Street", "London EC1A 1AA").TaxId("GB 123 4567 89"))
+    .Buyer(b => b.Name("Globex Corporation").Contact("Attn: Jane Doe").Address("42 Market Street", "Springfield"))
+    .Currency("GBP", CultureInfo.GetCultureInfo("en-GB")).TaxRate(20)
+    .Logo(logoBytes)
+    .Item("Website design", 1, 4500m)
+    .Item(i => i.Description("Support").Detail("December").Quantity(10.5m, "hrs").UnitPrice(80m).Discount(10))
+    .Item(i => i.Description("Brochures").Quantity(500).UnitPrice(0.90m).TaxRate(0))
+    .Shipping(15m, taxRate: 20)
+    .Paid(1000m)
+    .PaymentTerms("Payment within 30 days.")
+    .PaymentDetail("Sort code", "12-34-56").PaymentDetail("Account no.", "12345678");
+
+byte[] pdf = invoice.GeneratePdf();
+DocumentTotals totals = invoice.CalculateTotals();   // the same figures the PDF shows
+```
+
+- **`Invoice`, `Quote`, `CreditNote` and `Receipt`** share one builder. Each line is rounded to the currency (yen has no decimals). Tax is calculated per rate after any document discount, and shipping is taxed at its own rate.
+- **Amounts and dates** follow the culture you choose, for example "£1,234.50" in en-GB or "1.234,50 €" in de-DE.
+- **Labels** come in English, German, French and Spanish, and you can change any of them: `.Labels(l => l.Tax = "GST")`.
+- **`Theme`** sets the accent colour, font, page size and margins.
+- **`Letter`** produces standard business letters or DIN 5008 forms A and B. The DIN forms put the address in the window-envelope position and add fold and punch marks.
+- **`ToDocument()`** returns the underlying `FreePdf.Layout` document if you need more control.
+
+`samples/FreePdf.Samples` generates an example of each: `dotnet run --project samples/FreePdf.Samples -- out`.
+
+These documents are printable PDFs, not structured e-invoices. If you have to send ZUGFeRD/Factur-X, XRechnung or Peppol invoices, those aren't produced yet.
 
 ## What the engine supports
 
@@ -92,6 +193,8 @@ builder.Services.AddFreePdfBlazor();
 ```
 
 `PdfViewer` renders on the server, so use Blazor Server, Interactive Server, or static SSR. For WebAssembly apps, call the `MapFreePdf()` endpoints on your server. The engine itself is managed code; running it in the browser through SkiaSharp's WebAssembly assets is not tested yet.
+
+To serve a generated PDF from ASP.NET Core, return `Results.File(pdf, "application/pdf", "invoice.pdf")`. To preview one in Blazor, pass the bytes to `<PdfViewer Data="@pdf" />`.
 
 ## Bring your own engine
 

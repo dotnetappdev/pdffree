@@ -43,6 +43,8 @@ FreePdf follows [Semantic Versioning 2.0](https://semver.org/). All packages in 
 
 `FreePdf.Parsing` is public so that advanced users can read objects and content streams directly. Until 1.0 its API may change in any minor release. From 1.0 it follows the same rules as the other packages.
 
+The same applies to `FreePdf.Layout` and `FreePdf.Documents` output. The API follows SemVer, but exact positions and the look of the built-in invoice and letter designs may improve in minor releases. Calculated totals (`CalculateTotals`) are part of the contract and change only in a major release. If a document must stay identical (for archived invoices, for example), pin the package version.
+
 Rendering output is not part of the compatibility contract. A fix that makes a page look more like the PDF specification says it should can ship in a patch release.
 
 ## Dependencies

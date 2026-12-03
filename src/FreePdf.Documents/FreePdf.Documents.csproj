@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462;net8.0</TargetFrameworks>
+    <Description>Fluent builders for business documents: invoices, quotes, credit notes, receipts and letters (including DIN 5008 window-envelope layouts), with totals, tax breakdowns, currency formatting, themes and translated labels. Built on FreePdf.Layout.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreePdf.Layout\FreePdf.Layout.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FreePdf.Tests" />
+  </ItemGroup>
+</Project>

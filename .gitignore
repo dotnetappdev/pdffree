@@ -7,3 +7,6 @@ obj/
 TestResults/
 artifacts/
 *.nupkg
+
+# Output of samples/FreePdf.Samples
+out/
