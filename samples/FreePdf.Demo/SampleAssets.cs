@@ -18,6 +18,10 @@ public sealed class SampleAssets(HttpClient http)
         return bytes;
     }
 
+    /// <summary>True when Samples/ has a file of this name.</summary>
+    public static bool Exists(string fileName) =>
+        Assembly.GetExecutingAssembly().GetManifestResourceInfo("Samples." + fileName) != null;
+
     /// <summary>The source of a file in Samples/, embedded at build time.</summary>
     public static string Source(string fileName)
     {

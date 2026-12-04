@@ -1,6 +1,6 @@
 @*
     One sample: options on the left, then tabs with the preview (pages drawn by FreePdf's own
-    renderer), the source code (the document plus how to use it from a console app, ASP.NET Core,
+    renderer, with the code that built them underneath, as the QuickGrid samples do), the source code (the document plus how to use it from a console app, ASP.NET Core,
     Razor Pages and MVC, Blazor, Web Forms and plain HTML), and any extra output such as e-invoice XML.
 *@
 @using FreePdf.Skia
@@ -60,6 +60,20 @@
                         <div class="placeholder">and @_morePages more page@(_morePages == 1 ? "" : "s") — download the PDF to see them all</div>
                     }
                 </div>
+
+                @* The code behind the pages above, always in view, as the QuickGrid samples show theirs. *@
+                <div class="built">
+                    <div class="built-head">
+                        <div>
+                            <h3>How this PDF is built</h3>
+                            <p>@(_wholeFile ? $"The whole of {SourceFile}, with the code for its other PDFs." : $"The code from {SourceFile} that made the pages above: {Root}() and everything it uses.")</p>
+                        </div>
+                        <span class="spacer"></span>
+                        @ScopeToggle
+                        <button class="btn small" @onclick='() => CopyAsync("built", ShownCode)'>@(_copied == "built" ? "Copied" : "Copy")</button>
+                    </div>
+                    <pre class="code"><code>@ShownCode</code></pre>
+                </div>
                 break;
             case 1:
                 var snippets = Snippets;
@@ -74,14 +88,20 @@
                         }
                     </div>
                     <p class="source-intro">@current.Intro</p>
-                    @foreach (var file in current.Files)
+                    @if (_snippet == 0)
                     {
+                        <div class="scope-row">@ScopeToggle</div>
+                    }
+                    @foreach (var listed in current.Files)
+                    {
+                        var file = _snippet == 0 && _wholeFile ? listed with { Name = SourceFile, Code = SampleAssets.Source(SourceFile) } : listed;
+                        var key = current.Title + "/" + listed.Name;
                         <div class="source-file">
                             <div class="source-head">
                                 <span class="file-name">@file.Name</span>
                                 <span class="lang">@file.Language</span>
                                 <span class="spacer"></span>
-                                <button class="btn small" @onclick="() => CopyAsync(file)">@(_copied == file ? "Copied" : "Copy")</button>
+                                <button class="btn small" @onclick="() => CopyAsync(key, file.Code)">@(_copied == key ? "Copied" : "Copy")</button>
                             </div>
                             <pre class="code"><code>@file.Code</code></pre>
                             @if (file.Note != null)
@@ -108,7 +128,9 @@
     private int _tab;
     private int _snippet;
     private IReadOnlyList<SnippetTab>? _snippets;
-    private SnippetFile? _copied;
+    private string? _copied;
+    private string? _member;
+    private bool _wholeFile;
     private int _morePages;
     private long _milliseconds;
 
@@ -118,6 +140,12 @@
     /// <summary>The file in Samples/ that the Source code tab shows, with integration examples built from it.</summary>
     [Parameter, EditorRequired] public string SourceFile { get; set; } = default!;
 
+    /// <summary>
+    /// The method in <see cref="SourceFile"/> that builds the PDF shown, when the file builds several (a letter
+    /// template, for example). Null means Build.
+    /// </summary>
+    [Parameter] public string? Member { get; set; }
+
     [Parameter] public string FileName { get; set; } = "freepdf-sample.pdf";
 
     [Parameter] public RenderFragment? Options { get; set; }
@@ -126,12 +154,23 @@
 
     [Parameter] public string? ExtraContent { get; set; }
 
-    private IReadOnlyList<SnippetTab> Snippets => _snippets ??= IntegrationSnippets.For(SourceFile, FileName);
+    private IReadOnlyList<SnippetTab> Snippets => _snippets ??= IntegrationSnippets.For(SourceFile, FileName, _member);
 
-    private async Task CopyAsync(SnippetFile file)
+    /// <summary>The method shown: the one that built the current preview, not one picked since.</summary>
+    private string Root => _member ?? "Build";
+
+    private string ShownCode => _wholeFile ? SampleAssets.Source(SourceFile) : SampleCode.For(SourceFile, _member);
+
+    /// <summary>Switches between the code for this PDF and the whole sample file.</summary>
+    private RenderFragment ScopeToggle => @<div class="scope" role="group" aria-label="How much code to show">
+        <button class="@(_wholeFile ? "" : "active")" @onclick="() => _wholeFile = false">This PDF</button>
+        <button class="@(_wholeFile ? "active" : "")" @onclick="() => _wholeFile = true">Whole file</button>
+    </div>;
+
+    private async Task CopyAsync(string key, string code)
     {
-        await JS.InvokeVoidAsync("freePdfDemo.copy", file.Code);
-        _copied = file;
+        await JS.InvokeVoidAsync("freePdfDemo.copy", code);
+        _copied = key;
     }
 
     private string Tab(int index) => _tab == index ? "tab active" : "tab";
@@ -146,6 +185,12 @@
 
     public async Task GenerateAsync()
     {
+        if (_member != Member)
+        {
+            _member = Member;
+            _snippets = null; // the C# document tab follows the PDF on screen
+        }
+
         _busy = true;
         _error = null;
         StateHasChanged();

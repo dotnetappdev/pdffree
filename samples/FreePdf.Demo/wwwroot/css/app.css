@@ -246,6 +246,19 @@ h2 { margin-top: 36px; font-size: 20px; }
     border-radius: 0;
 }
 
+/* Under the preview: the code that built it, as the QuickGrid samples show theirs. */
+.built { border-top: 1px solid var(--line); padding: 14px 16px 18px; background: var(--panel); }
+.built-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.built-head h3 { margin: 0; font-size: 16px; }
+.built-head p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.built-head .btn.small { align-self: center; }
+.built .code { border-radius: 8px; max-height: 70vh; }
+.scope { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.scope button { font: inherit; font-size: 13px; padding: 5px 11px; border: none; background: var(--panel); color: var(--muted); cursor: pointer; }
+.scope button + button { border-left: 1px solid var(--line); }
+.scope button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.scope-row { margin: -4px 0 12px; }
+
 /* The Source code tab: a row of "where to use it" tabs, then one block per file. */
 .source { padding: 14px 16px 18px; }
 .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }

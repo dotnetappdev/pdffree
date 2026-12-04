@@ -22,14 +22,14 @@ public static partial class IntegrationSnippets
     };
 
     /// <summary>All tabs for the sample in <paramref name="sourceFile"/>, served as <paramref name="fileName"/>.</summary>
-    public static IReadOnlyList<SnippetTab> For(string sourceFile, string fileName)
+    public static IReadOnlyList<SnippetTab> For(string sourceFile, string fileName, string? member = null)
     {
         var sample = Describe(sourceFile, fileName);
         return new[]
         {
             new SnippetTab("C# document",
-                "The document itself, exactly as this page runs it. It only uses the FreePdf package, so the same file works in every kind of app below.",
-                new[] { new SnippetFile(sourceFile, "C#", SampleAssets.Source(sourceFile)) }),
+                "The code that built this PDF, exactly as this page runs it. It only uses the FreePdf package, so the same code works in every kind of app on the other tabs.",
+                new[] { new SnippetFile($"{sourceFile} · {member ?? "Build"}()", "C#", SampleCode.For(sourceFile, member)) }),
             Console(sample),
             AspNetCore(sample),
             RazorPages(sample),

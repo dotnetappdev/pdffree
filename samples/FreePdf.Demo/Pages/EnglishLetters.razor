@@ -9,7 +9,7 @@
     All the organisations are made up.
 </PageHeader>
 
-<DemoFrame Generate="() => EnglishLetterSample.Build(_options)" SourceFile="EnglishLetterSample.cs" FileName="english-letter.pdf">
+<DemoFrame Generate="() => EnglishLetterSample.Build(_options)" SourceFile="EnglishLetterSample.cs" Member="@_options.Template.ToString()" FileName="english-letter.pdf">
     <Options>
         <Field Label="Letter">
             <select @bind="_options.Template">

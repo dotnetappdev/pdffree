@@ -486,7 +486,11 @@ It builds on any OS (`dotnet build` uses the .NET Framework reference assemblies
 
 ## Demo site
 
-`samples/FreePdf.Demo` is the live demo, a **Blazor WebAssembly site on .NET 10** modelled on the QuickGrid sample site. Every example on it is live, not a picture. Change an option, such as the language, currency, tax rate, line items, letter form or number of table rows, and FreePdf builds the PDF again in your browser. FreePdf's own renderer then draws the new pages on screen. Each example also shows:
+`samples/FreePdf.Demo` is the live demo, a **Blazor WebAssembly site on .NET 10** modelled on the QuickGrid sample site. Every example on it is live, not a picture. Change an option, such as the language, currency, tax rate, line items, letter form or number of table rows, and FreePdf builds the PDF again in your browser. FreePdf's own renderer then draws the new pages on screen. Like the QuickGrid samples, every PDF shows the code that built it directly underneath: just the method that made that PDF and everything it uses (helpers, constants and settings), not the code for the page's other PDFs. Pick another letter or scenario and the code follows it. A *Whole file* switch shows the complete sample file, and *Copy* copies either one.
+
+![Under every preview: the code that built that PDF, here the discharge summary](docs/images/demo-code-under-preview.png)
+
+Each example also shows:
 - a *Source code* tab with the exact C# that produced it, and how to use that document in your own app: a console app, an ASP.NET Core endpoint or MVC controller, a Razor page (with the `<pdf-page>` tag helper), a Blazor page with `<PdfViewer>`, ASP.NET Web Forms (`.aspx`, code-behind and an `.ashx` preview handler) and plain HTML with JavaScript. The examples are built from each sample's own code, and every file has a *Copy* button;
 - an *Open* and a *Download PDF* button.
 

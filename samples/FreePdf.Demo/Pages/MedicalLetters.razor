@@ -10,7 +10,7 @@
     The hospital, practice, clinicians and patient are made up, and the clinical content is not medical advice.
 </PageHeader>
 
-<DemoFrame Generate="() => MedicalLetterSample.Build(_options)" SourceFile="MedicalLetterSample.cs" FileName="medical-letter.pdf">
+<DemoFrame Generate="() => MedicalLetterSample.Build(_options)" SourceFile="MedicalLetterSample.cs" Member="@_options.Template.ToString()" FileName="medical-letter.pdf">
     <Options>
         <Field Label="Letter">
             <select @bind="_options.Template">

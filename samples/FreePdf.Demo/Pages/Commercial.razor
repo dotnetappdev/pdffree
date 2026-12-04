@@ -6,7 +6,7 @@
     invoice it corrects.
 </PageHeader>
 
-<DemoFrame Generate="() => CommercialSample.Build(_options)" SourceFile="CommercialSample.cs" FileName="document.pdf">
+<DemoFrame Generate="() => CommercialSample.Build(_options)" SourceFile="CommercialSample.cs" Member="@(_options.Kind switch { "Receipt" => "ReceiptDocument", "Credit note" => "CreditNoteDocument", _ => "QuoteDocument" })" FileName="document.pdf">
     <Options>
         <Field Label="Document">
             <select @bind="_options.Kind">

@@ -9,7 +9,7 @@
     barcode or payment QR code. All the organisations are made up.
 </PageHeader>
 
-<DemoFrame Generate="() => GovernmentLetterSample.Build(_options)" SourceFile="GovernmentLetterSample.cs" FileName="government-letter.pdf">
+<DemoFrame Generate="() => GovernmentLetterSample.Build(_options)" SourceFile="GovernmentLetterSample.cs" Member="@_options.Template.ToString()" FileName="government-letter.pdf">
     <Options>
         <Field Label="Letter">
             <select @bind="_options.Template">

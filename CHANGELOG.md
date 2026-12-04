@@ -8,6 +8,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Demo: `dotnet run` (Development environment) failed at startup because a singleton depended on the scoped `HttpClient`.
 
 ### Added
+- Demo: every PDF shows the code that built it under the preview, as the QuickGrid samples do. Only the method behind that PDF and what it uses are shown (on pages with several letters, the selected one), with a *Whole file* switch and a *Copy* button. The *C# document* tab follows the same PDF. The quote, receipt and credit note samples are now separate methods.
 - Demo: *Medical letters*, five healthcare letters built with `Letter`: a clinic letter to a GP, a discharge summary, an urgent referral, an appointment letter with a tear-off reply slip and a results letter with a trend chart, each with a confidential marking and an optional large-print theme.
 - Demo: the *Code* tab is now *Source code*. Next to the sample's C#, it shows how to use that document in a console app, ASP.NET Core (minimal API and MVC), Razor Pages (with the `<pdf-page>` tag helper), Blazor (`<PdfViewer>`), ASP.NET Web Forms (`.aspx`, code-behind, `.ashx` preview) and HTML with JavaScript, each file with a *Copy* button. The demo samples also compile on .NET Framework now.
 - `net10.0` builds of every package, alongside `netstandard2.0`, `net462` and `net8.0` (`FreePdf.AspNetCore` and `FreePdf.Blazor`: `net8.0` and `net10.0`). The repository now builds with the .NET 10 SDK.
