@@ -57,7 +57,7 @@ namespace FreePdf.Layout.Writing
                 {
                     var n = output.Reserve();
                     var b = link.Box;
-                    output.WriteObject(n, $"<</Type /Annot /Subtype /Link /Rect [{F(b.X)} {F(size.Height - b.Y - b.Height)} {F(b.X + b.Width)} {F(size.Height - b.Y)}] /Border [0 0 0] /A <</S /URI /URI {PdfOutput.TextString(link.Uri)}>>>>");
+                    output.WriteObject(n, $"<</Type /Annot /Subtype /Link /Rect [{F(b.X)} {F(size.Height - b.Y - b.Height)} {F(b.X + b.Width)} {F(size.Height - b.Y)}] /Border [0 0 0] /F 4 /A <</S /URI /URI {PdfOutput.TextString(link.Uri)}>>>>");
                     annots.Add(n);
                 }
 
@@ -80,6 +80,11 @@ namespace FreePdf.Layout.Writing
 
             foreach (var pair in resources.Images)
             {
+                if (document.Conformance != null && pair.Key.Dictionary.Contains("/DeviceCMYK"))
+                {
+                    throw new DocumentLayoutException("PDF/A documents here use an sRGB output intent, so CMYK JPEG images cannot be used. Convert the image to RGB.");
+                }
+
                 pair.Key.Write(output, imageNumbers[pair.Value]);
             }
 
@@ -91,7 +96,9 @@ namespace FreePdf.Layout.Writing
 
             output.WriteObject(pagesNumber, $"<</Type /Pages /Kids [{string.Join(" ", pageNumbers.Select(p => $"{p} 0 R"))}] /Count {pageNumbers.Count}>>");
 
-            var date = PdfOutput.Date(document.CreationDateValue ?? DateTimeOffset.Now);
+            var created = document.CreationDateValue ?? DateTimeOffset.Now;
+            created = created.AddTicks(-(created.Ticks % TimeSpan.TicksPerSecond)); // the PDF and XMP dates must match to the second
+            var date = PdfOutput.Date(created);
             var info = new StringBuilder("<</Producer ").Append(PdfOutput.TextString(Producer)).Append(" /CreationDate ").Append(date).Append(" /ModDate ").Append(date);
             void Info(string key, string? value)
             {
@@ -118,6 +125,42 @@ namespace FreePdf.Layout.Writing
             if (!string.IsNullOrEmpty(document.TitleValue))
             {
                 catalog.Append(" /ViewerPreferences <</DisplayDocTitle true>>");
+            }
+
+            if (document.Conformance == PdfAConformance.PdfA2B && document.Attachments.Count > 0)
+            {
+                throw new DocumentLayoutException("PDF/A-2b does not allow attachments; use PdfAConformance.PdfA3B.");
+            }
+
+            if (document.Attachments.Count > 0)
+            {
+                var specs = new List<(string Name, int Number)>();
+                foreach (var a in document.Attachments)
+                {
+                    var fileNumber = output.Reserve();
+                    var mod = PdfOutput.Date(a.Modified ?? created);
+                    output.WriteStream(fileNumber, $"/Type /EmbeddedFile /Subtype {PdfOutput.Name(a.MimeType)} /Params <</ModDate {mod} /Size {a.Content.Length}>> /Filter /FlateDecode", PdfOutput.Deflate(a.Content));
+                    var specNumber = output.Reserve();
+                    var name = PdfOutput.TextString(a.FileName);
+                    var desc = a.Description == null ? string.Empty : " /Desc " + PdfOutput.TextString(a.Description);
+                    output.WriteObject(specNumber, $"<</Type /Filespec /F {name} /UF {name}{desc} /AFRelationship /{a.Relationship} /EF <</F {fileNumber} 0 R /UF {fileNumber} 0 R>>>>");
+                    specs.Add((a.FileName, specNumber));
+                }
+
+                specs.Sort((x, y) => string.CompareOrdinal(x.Name, y.Name));
+                catalog.Append(" /Names <</EmbeddedFiles <</Names [")
+                    .Append(string.Join(" ", specs.Select(sp => $"{PdfOutput.TextString(sp.Name)} {sp.Number} 0 R")))
+                    .Append("]>>>> /AF [").Append(string.Join(" ", specs.Select(sp => $"{sp.Number} 0 R"))).Append(']');
+            }
+
+            if (document.Conformance != null)
+            {
+                var xmp = Encoding.UTF8.GetBytes(Archive.Xmp(document, Producer, created));
+                var metadataNumber = output.Reserve();
+                output.WriteStream(metadataNumber, "/Type /Metadata /Subtype /XML", xmp);
+                var iccNumber = output.Reserve();
+                output.WriteStream(iccNumber, "/N 3 /Filter /FlateDecode", PdfOutput.Deflate(Archive.SrgbProfile));
+                catalog.Append($" /Metadata {metadataNumber} 0 R /OutputIntents [<</Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile {iccNumber} 0 R>>]");
             }
 
             var catalogNumber = output.Reserve();

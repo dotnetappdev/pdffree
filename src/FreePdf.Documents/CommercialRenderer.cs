@@ -30,6 +30,15 @@ namespace FreePdf.Documents
                     d.Author(doc.SellerValue!.NameValue!);
                 }
 
+                if (doc.EInvoiceValue is EInvoiceProfile profile)
+                {
+                    var xml = doc.EInvoiceXml(profile)
+                        ?? throw new InvalidOperationException("Only invoices and credit notes can be e-invoices.");
+                    d.PdfA(PdfAConformance.PdfA3B)
+                        .Attach("factur-x.xml", System.Text.Encoding.UTF8.GetBytes(xml), "text/xml", "Factur-X/ZUGFeRD invoice", AttachmentRelationship.Alternative)
+                        .CustomXmp(CiiWriter.Xmp(profile));
+                }
+
                 d.Page(page =>
                 {
                     page.Size(theme.Page).Margin(theme.MarginPoints);
@@ -77,27 +86,47 @@ namespace FreePdf.Documents
                         col.Item().Element(c => Items(c, doc, totals, theme, labels, money));
                         col.Item().AlignRight().Width(250).KeepTogether().Element(c => Totals(c, doc, totals, theme, labels, money));
 
-                        if (doc.NotesValue != null || doc.TermsValue != null || doc.PaymentDetails.Count > 0)
+                        var qrText = doc.QrText?.Invoke(totals);
+                        if (doc.NotesValue != null || doc.TermsValue != null || doc.PaymentDetails.Count > 0 || qrText != null || doc.ExemptionReason != null)
                         {
-                            col.Item().KeepTogether().Column(info =>
+                            col.Item().KeepTogether().Row(infoRow =>
                             {
-                                info.Spacing(10);
-                                Section(info, labels.Notes, doc.NotesValue, theme);
-                                Section(info, labels.PaymentTerms, doc.TermsValue, theme);
-                                if (doc.PaymentDetails.Count > 0)
+                                infoRow.Spacing(20);
+                                infoRow.RelativeItem().Column(info =>
                                 {
-                                    info.Item().Column(pd =>
+                                    info.Spacing(10);
+                                    Section(info, labels.Notes, doc.NotesValue, theme);
+                                    Section(info, labels.PaymentTerms, doc.TermsValue, theme);
+                                    if (doc.ExemptionReason != null)
                                     {
-                                        pd.Spacing(2);
-                                        pd.Item().Text(labels.PaymentDetails.ToUpper(money.Culture)).FontSize(theme.Size * 0.85).Bold().FontColor(theme.MutedColor);
-                                        foreach (var (label, value) in doc.PaymentDetails)
+                                        info.Item().Text(doc.ExemptionReason).Italic();
+                                    }
+
+                                    if (doc.PaymentDetails.Count > 0)
+                                    {
+                                        info.Item().Column(pd =>
                                         {
-                                            pd.Item().Row(r =>
+                                            pd.Spacing(2);
+                                            pd.Item().Text(labels.PaymentDetails.ToUpper(money.Culture)).FontSize(theme.Size * 0.85).Bold().FontColor(theme.MutedColor);
+                                            foreach (var (label, value) in doc.PaymentDetails)
                                             {
-                                                r.ConstantItem(110).Text(label).FontColor(theme.MutedColor);
-                                                r.RelativeItem().Text(value);
-                                            });
-                                        }
+                                                pd.Item().Row(r =>
+                                                {
+                                                    r.ConstantItem(110).Text(label).FontColor(theme.MutedColor);
+                                                    r.RelativeItem().Text(value);
+                                                });
+                                            }
+                                        });
+                                    }
+                                });
+
+                                if (qrText != null)
+                                {
+                                    infoRow.ConstantItem(92).Column(qr =>
+                                    {
+                                        qr.Spacing(2);
+                                        qr.Item().QrCode(qrText).QuietZone(0);
+                                        qr.Item().AlignCenter().Text(doc.QrCaption ?? labels.ScanToPay).FontSize(theme.Size * 0.8).FontColor(theme.MutedColor);
                                     });
                                 }
                             });

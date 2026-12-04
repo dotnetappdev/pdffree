@@ -376,7 +376,23 @@ namespace FreePdf.Layout.Elements
                     }
 
                     var glyph = cp == '\t' ? face.GlyphId(' ') : cp == 0x200B ? -1 : face.GlyphId(cp == 0xA0 ? ' ' : cp);
-                    if (glyph < 0)
+                    if (glyph == 0)
+                    {
+                        // Not in the font. Drop invisible format characters; show others as a
+                        // replacement mark rather than .notdef, which PDF/A forbids. The text layer keeps the original.
+                        if (cp < 0x10000 && char.GetUnicodeCategory((char)cp) == System.Globalization.UnicodeCategory.Format)
+                        {
+                            continue;
+                        }
+
+                        glyph = face.GlyphId(0xFFFD);
+                        if (glyph == 0)
+                        {
+                            glyph = face.GlyphId('?');
+                        }
+                    }
+
+                    if (glyph <= 0)
                     {
                         continue;
                     }

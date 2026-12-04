@@ -113,6 +113,12 @@ namespace FreePdf.Layout
 
         internal DateTimeOffset? CreationDateValue { get; private set; }
 
+        internal PdfAConformance? Conformance { get; private set; }
+
+        internal List<Attachment> Attachments { get; } = new List<Attachment>();
+
+        internal List<string> CustomXmpValue { get; } = new List<string>();
+
         /// <summary>The title shown by PDF viewers.</summary>
         public DocumentDescriptor Title(string title)
         {
@@ -159,6 +165,60 @@ namespace FreePdf.Layout
         public DocumentDescriptor CreationDate(DateTimeOffset date)
         {
             CreationDateValue = date;
+            return this;
+        }
+
+        /// <summary>
+        /// Writes PDF/A, the ISO standard for archiving: XMP metadata, an sRGB output intent and
+        /// only embedded fonts. Some content is then refused, such as CMYK JPEG images.
+        /// </summary>
+        /// <param name="conformance">PDF/A-3b (the default) allows attachments; PDF/A-2b does not.</param>
+        public DocumentDescriptor PdfA(PdfAConformance conformance = PdfAConformance.PdfA3B)
+        {
+            Conformance = conformance;
+            return this;
+        }
+
+        /// <summary>
+        /// Embeds a file, listed in viewers' attachment panels. In PDF/A-3 it is also tied to the
+        /// document with <paramref name="relationship"/>.
+        /// </summary>
+        /// <param name="fileName">The name shown for the file, such as <c>data.csv</c>.</param>
+        /// <param name="content">The file's bytes.</param>
+        /// <param name="mimeType">Its media type, such as <c>text/csv</c>.</param>
+        /// <param name="description">An optional description.</param>
+        /// <param name="relationship">How the file relates to the document.</param>
+        /// <param name="modified">The file's modification date (default: the document's creation date).</param>
+        public DocumentDescriptor Attach(string fileName, byte[] content, string mimeType = "application/octet-stream",
+            string? description = null, AttachmentRelationship relationship = AttachmentRelationship.Data, DateTimeOffset? modified = null)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                throw new ArgumentException("An attachment needs a file name.", nameof(fileName));
+            }
+
+            if (string.IsNullOrWhiteSpace(mimeType) || mimeType.IndexOf('/') <= 0)
+            {
+                throw new ArgumentException("Give a media type such as text/xml.", nameof(mimeType));
+            }
+
+            if (Attachments.Exists(a => string.Equals(a.FileName, fileName, StringComparison.Ordinal)))
+            {
+                throw new ArgumentException($"There is already an attachment named '{fileName}'.", nameof(fileName));
+            }
+
+            Attachments.Add(new Attachment(fileName, content ?? throw new ArgumentNullException(nameof(content)), mimeType, description, relationship, modified));
+            return this;
+        }
+
+        /// <summary>
+        /// Adds <c>rdf:Description</c> elements to the XMP metadata written in PDF/A mode, for
+        /// standards that need their own properties (Factur-X uses this). The XML is written as given.
+        /// </summary>
+        /// <param name="rdfDescriptions">One or more complete <c>rdf:Description</c> elements.</param>
+        public DocumentDescriptor CustomXmp(string rdfDescriptions)
+        {
+            CustomXmpValue.Add(rdfDescriptions ?? throw new ArgumentNullException(nameof(rdfDescriptions)));
             return this;
         }
 

@@ -20,7 +20,7 @@ namespace FreePdf.Documents
             Description = "Beschreibung", Quantity = "Menge", UnitPrice = "Einzelpreis", Tax = "MwSt.", Amount = "Betrag",
             Subtotal = "Zwischensumme", Discount = "Rabatt", Shipping = "Versand", Total = "Gesamtbetrag",
             AmountPaid = "Bezahlt", BalanceDue = "Offener Betrag", Notes = "Anmerkungen", PaymentTerms = "Zahlungsbedingungen",
-            PaymentDetails = "Bankverbindung", Page = "Seite {0} von {1}", Enclosures = "Anlagen", CarbonCopy = "Kopie an",
+            PaymentDetails = "Bankverbindung", ScanToPay = "Scannen und bezahlen", DeliveryDate = "Lieferdatum", Page = "Seite {0} von {1}", Enclosures = "Anlagen", CarbonCopy = "Kopie an",
         };
 
         /// <summary>French labels.</summary>
@@ -33,7 +33,7 @@ namespace FreePdf.Documents
             Description = "Description", Quantity = "Qté", UnitPrice = "Prix unitaire", Tax = "TVA", Amount = "Montant",
             Subtotal = "Sous-total", Discount = "Remise", Shipping = "Livraison", Total = "Total",
             AmountPaid = "Montant payé", BalanceDue = "Solde dû", Notes = "Remarques", PaymentTerms = "Conditions de paiement",
-            PaymentDetails = "Coordonnées bancaires", Page = "Page {0} sur {1}", Enclosures = "Pièces jointes", CarbonCopy = "Copie à",
+            PaymentDetails = "Coordonnées bancaires", ScanToPay = "Scanner pour payer", DeliveryDate = "Date de livraison", Page = "Page {0} sur {1}", Enclosures = "Pièces jointes", CarbonCopy = "Copie à",
         };
 
         /// <summary>Spanish labels.</summary>
@@ -46,7 +46,7 @@ namespace FreePdf.Documents
             Description = "Descripción", Quantity = "Cant.", UnitPrice = "Precio unitario", Tax = "IVA", Amount = "Importe",
             Subtotal = "Subtotal", Discount = "Descuento", Shipping = "Envío", Total = "Total",
             AmountPaid = "Importe pagado", BalanceDue = "Saldo pendiente", Notes = "Notas", PaymentTerms = "Condiciones de pago",
-            PaymentDetails = "Datos bancarios", Page = "Página {0} de {1}", Enclosures = "Anexos", CarbonCopy = "Copia a",
+            PaymentDetails = "Datos bancarios", ScanToPay = "Escanear para pagar", DeliveryDate = "Fecha de entrega", Page = "Página {0} de {1}", Enclosures = "Anexos", CarbonCopy = "Copia a",
         };
 
 #pragma warning disable CS1591 // The property names are the documentation.
@@ -79,6 +79,8 @@ namespace FreePdf.Documents
         public string Notes { get; set; } = "Notes";
         public string PaymentTerms { get; set; } = "Payment terms";
         public string PaymentDetails { get; set; } = "Payment details";
+        public string ScanToPay { get; set; } = "Scan to pay";
+        public string DeliveryDate { get; set; } = "Delivery date";
 
         /// <summary>Page footer; {0} is the page number and {1} the page count.</summary>
         public string Page { get; set; } = "Page {0} of {1}";

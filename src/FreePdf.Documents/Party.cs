@@ -14,6 +14,22 @@ namespace FreePdf.Documents
 
         internal List<(string? Label, string Value)> Details { get; } = new List<(string?, string)>();
 
+        internal string? Street { get; private set; }
+
+        internal string? Street2 { get; private set; }
+
+        internal string? Postcode { get; private set; }
+
+        internal string? City { get; private set; }
+
+        internal string? CountryCode { get; private set; }
+
+        internal string? EmailValue { get; private set; }
+
+        internal string? TaxIdValue { get; private set; }
+
+        internal string? RegistrationValue { get; private set; }
+
         /// <summary>The name of the person or organisation.</summary>
         public PartyDescriptor Name(string name)
         {
@@ -42,8 +58,39 @@ namespace FreePdf.Documents
             return this;
         }
 
-        /// <summary>An email address.</summary>
-        public PartyDescriptor Email(string email) => Detail(null, email);
+        /// <summary>
+        /// A postal address in parts, as e-invoices need, printed as address lines. The postcode
+        /// goes after the city in GB, IE, US, CA and AU, and before it elsewhere.
+        /// </summary>
+        /// <param name="street">The street and number.</param>
+        /// <param name="postcode">The postcode or ZIP code.</param>
+        /// <param name="city">The city.</param>
+        /// <param name="countryCode">The ISO 3166-1 alpha-2 country code, such as <c>DE</c>.</param>
+        /// <param name="additionalLine">An optional second address line.</param>
+        public PartyDescriptor PostalAddress(string street, string postcode, string city, string countryCode, string? additionalLine = null)
+        {
+            if (countryCode == null || countryCode.Trim().Length != 2)
+            {
+                throw new ArgumentException("Use a two-letter ISO country code such as DE or FR.", nameof(countryCode));
+            }
+
+            Street = street;
+            Street2 = additionalLine;
+            Postcode = postcode;
+            City = city;
+            CountryCode = countryCode.Trim().ToUpperInvariant();
+            var cityLine = CountryCode == "GB" || CountryCode == "IE" || CountryCode == "US" || CountryCode == "CA" || CountryCode == "AU"
+                ? $"{city} {postcode}"
+                : $"{postcode} {city}";
+            return Address(street, additionalLine ?? string.Empty, cityLine.Trim());
+        }
+
+        /// <summary>An email address. E-invoices use it as the party's electronic address.</summary>
+        public PartyDescriptor Email(string email)
+        {
+            EmailValue ??= email;
+            return Detail(null, email);
+        }
 
         /// <summary>A phone number.</summary>
         public PartyDescriptor Phone(string phone) => Detail(null, phone);
@@ -52,10 +99,18 @@ namespace FreePdf.Documents
         public PartyDescriptor Website(string website) => Detail(null, website);
 
         /// <summary>A tax or VAT number, shown with <paramref name="label"/> (default "VAT no.").</summary>
-        public PartyDescriptor TaxId(string taxId, string label = "VAT no.") => Detail(label, taxId);
+        public PartyDescriptor TaxId(string taxId, string label = "VAT no.")
+        {
+            TaxIdValue = taxId;
+            return Detail(label, taxId);
+        }
 
         /// <summary>A company registration number, shown with <paramref name="label"/>.</summary>
-        public PartyDescriptor RegistrationNumber(string number, string label = "Company no.") => Detail(label, number);
+        public PartyDescriptor RegistrationNumber(string number, string label = "Company no.")
+        {
+            RegistrationValue = number;
+            return Detail(label, number);
+        }
 
         /// <summary>Any other labelled line, such as a customer number.</summary>
         public PartyDescriptor Detail(string? label, string value)

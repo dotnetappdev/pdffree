@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using FreePdf.Layout.Barcodes;
 using FreePdf.Layout.Elements;
 using FreePdf.Layout.Images;
 
@@ -310,6 +311,22 @@ namespace FreePdf.Layout
 
         /// <summary>A JPEG or PNG image file.</summary>
         public static ImageDescriptor Image(this IContainer container, string path) => container.Image(File.ReadAllBytes(path));
+
+        /// <summary>
+        /// A QR code, square and as wide as the container (put it in a <c>Width</c> or a row's
+        /// <c>ConstantItem</c> to size it). Drawn as vectors, so it stays sharp at any zoom.
+        /// </summary>
+        /// <param name="container">The container to fill.</param>
+        /// <param name="text">The text or URL to encode.</param>
+        /// <param name="errorCorrection">How much damage the code survives; higher levels make denser codes.</param>
+        public static QrCodeDescriptor QrCode(this IContainer container, string text, QrErrorCorrection errorCorrection = QrErrorCorrection.Medium) =>
+            new QrCodeDescriptor(Slot(container).Set(new QrCodeElement(Barcodes.QrCode.Encode(text, errorCorrection))));
+
+        /// <summary>A Code 128 barcode across the container's width, with the text underneath unless turned off.</summary>
+        /// <param name="container">The container to fill.</param>
+        /// <param name="text">Printable ASCII text to encode.</param>
+        public static BarcodeDescriptor Barcode(this IContainer container, string text) =>
+            new BarcodeDescriptor(Slot(container).Set(new Code128Element(Code128.Encode(text))));
 
         /// <summary>A horizontal rule across the available width.</summary>
         public static LineDescriptor LineHorizontal(this IContainer container, double thickness = 1, Unit unit = Unit.Point) =>

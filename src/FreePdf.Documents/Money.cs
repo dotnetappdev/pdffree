@@ -43,7 +43,26 @@ namespace FreePdf.Documents
 
         public string Percent(decimal value) => value.ToString("0.##", Culture) + "%";
 
-        public string Date(DateTime date, string? pattern) =>
-            date.ToString(pattern ?? (Culture.Name.StartsWith("en-US", StringComparison.OrdinalIgnoreCase) ? "MMMM d, yyyy" : "d MMMM yyyy"), Culture);
+        public string Date(DateTime date, string? pattern) => date.ToString(pattern ?? LongDateWithoutWeekday(Culture), Culture);
+
+        /// <summary>The culture's long date without the weekday: "4. Dezember 2026", "December 4, 2026", "4 de diciembre de 2026".</summary>
+        internal static string LongDateWithoutWeekday(CultureInfo culture)
+        {
+            var pattern = culture.DateTimeFormat.LongDatePattern;
+            var i = pattern.IndexOf("dddd", StringComparison.Ordinal);
+            if (i < 0)
+            {
+                return pattern;
+            }
+
+            var end = i + 4;
+            while (end < pattern.Length && (pattern[end] == ',' || pattern[end] == ' '))
+            {
+                end++;
+            }
+
+            var result = (pattern.Substring(0, i) + pattern.Substring(end)).Trim(' ', ',');
+            return result.Contains("MMMM") && result.Contains("yyyy") ? result : "d MMMM yyyy";
+        }
     }
 }

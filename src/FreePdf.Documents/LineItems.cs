@@ -20,6 +20,18 @@ namespace FreePdf.Documents
 
         internal decimal DiscountPercent { get; private set; }
 
+        internal string? UnitCodeValue { get; private set; }
+
+        /// <summary>
+        /// The UN/ECE Recommendation 20 unit code for e-invoices, such as <c>HUR</c> (hour) or
+        /// <c>KGM</c> (kilogram). Without it the code is guessed from the unit name, or <c>C62</c> (one).
+        /// </summary>
+        public LineItemDescriptor UnitCode(string code)
+        {
+            UnitCodeValue = string.IsNullOrWhiteSpace(code) ? throw new ArgumentException("Give a unit code such as HUR.", nameof(code)) : code.Trim().ToUpperInvariant();
+            return this;
+        }
+
         /// <summary>What is being charged for.</summary>
         public LineItemDescriptor Description(string description)
         {
@@ -175,5 +187,33 @@ namespace FreePdf.Documents
 
         /// <summary>Total − paid.</summary>
         public decimal BalanceDue { get; }
+
+        /// <summary>Every rate, 0% included, with its share of lines, discount and shipping.</summary>
+        internal IReadOnlyList<RateBreakdown> Breakdown { get; set; } = Array.Empty<RateBreakdown>();
+    }
+
+    internal sealed class RateBreakdown
+    {
+        public RateBreakdown(decimal rate, decimal lines, decimal discount, decimal shipping, decimal basis, decimal tax)
+        {
+            Rate = rate;
+            Lines = lines;
+            Discount = discount;
+            Shipping = shipping;
+            Basis = basis;
+            Tax = tax;
+        }
+
+        public decimal Rate { get; }
+
+        public decimal Lines { get; }
+
+        public decimal Discount { get; }
+
+        public decimal Shipping { get; }
+
+        public decimal Basis { get; }
+
+        public decimal Tax { get; }
     }
 }

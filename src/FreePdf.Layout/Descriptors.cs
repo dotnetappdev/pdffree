@@ -334,4 +334,77 @@ namespace FreePdf.Layout
         /// <summary>The line colour as hex.</summary>
         public LineDescriptor LineColor(string hex) => LineColor(PdfColor.FromHex(hex));
     }
+
+    /// <summary>Styles a QR code.</summary>
+    public sealed class QrCodeDescriptor
+    {
+        private readonly QrCodeElement _element;
+
+        internal QrCodeDescriptor(QrCodeElement element) => _element = element;
+
+        /// <summary>The colour of the dark modules (default black). Keep it dark and the background light.</summary>
+        public QrCodeDescriptor Color(PdfColor color)
+        {
+            _element.Color = color;
+            return this;
+        }
+
+        /// <summary>The colour of the dark modules as hex, such as <c>#1E3A8A</c>.</summary>
+        public QrCodeDescriptor Color(string hex) => Color(PdfColor.FromHex(hex));
+
+        /// <summary>Fills the code's square, quiet zone included, with a colour (default: transparent).</summary>
+        public QrCodeDescriptor Background(PdfColor color)
+        {
+            _element.Background = color;
+            return this;
+        }
+
+        /// <summary>Fills the code's square with a hex colour.</summary>
+        public QrCodeDescriptor Background(string hex) => Background(PdfColor.FromHex(hex));
+
+        /// <summary>The light margin around the code in modules (default 4, as the standard asks). 0 to 20.</summary>
+        public QrCodeDescriptor QuietZone(int modules)
+        {
+            if (modules < 0 || modules > 20)
+            {
+                throw new ArgumentOutOfRangeException(nameof(modules), "Use 0 to 20 modules.");
+            }
+
+            _element.QuietZone = modules;
+            return this;
+        }
+    }
+
+    /// <summary>Styles a Code 128 barcode.</summary>
+    public sealed class BarcodeDescriptor
+    {
+        private readonly Code128Element _element;
+
+        internal BarcodeDescriptor(Code128Element element) => _element = element;
+
+        /// <summary>The bar colour (default black).</summary>
+        public BarcodeDescriptor Color(PdfColor color)
+        {
+            _element.Color = color;
+            return this;
+        }
+
+        /// <summary>The bar colour as hex.</summary>
+        public BarcodeDescriptor Color(string hex) => Color(PdfColor.FromHex(hex));
+
+        /// <summary>The height of the bars (default 40 points), not counting the text.</summary>
+        public BarcodeDescriptor BarHeight(double height, Unit unit = Unit.Point)
+        {
+            _element.BarHeight = height.NonNegative(unit, nameof(height));
+            return this;
+        }
+
+        /// <summary>Whether to print the text under the bars (default true), and at what size.</summary>
+        public BarcodeDescriptor ShowText(bool show = true, double fontSize = 9)
+        {
+            _element.ShowText = show;
+            _element.FontSize = fontSize > 0 ? fontSize : throw new ArgumentOutOfRangeException(nameof(fontSize));
+            return this;
+        }
+    }
 }

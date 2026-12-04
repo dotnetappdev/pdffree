@@ -80,6 +80,25 @@ namespace FreePdf.Documents
 
         internal IReadOnlyList<(string Label, string Value)> ExtraMeta => _extraMeta;
 
+        internal Func<DocumentTotals, string>? QrText { get; private set; }
+
+        internal string? QrCaption { get; private set; }
+
+        internal DateTime IssueDateValue => IssueDate;
+
+        internal string? IbanValue { get; private set; }
+
+        internal DateTime? DeliveryDateValue { get; private set; }
+
+        internal string? BicValue { get; private set; }
+
+        internal string? ExemptionReason { get; private set; }
+
+        internal EInvoiceProfile? EInvoiceValue { get; private set; }
+
+        /// <summary>The e-invoice XML for this document, or null when it is not an e-invoice.</summary>
+        internal virtual string? EInvoiceXml(EInvoiceProfile profile) => null;
+
         private TSelf This => (TSelf)this;
 
         /// <summary>The date the document was issued (default: today).</summary>
@@ -265,6 +284,122 @@ namespace FreePdf.Documents
             return This;
         }
 
+        /// <summary>
+        /// A QR code next to the payment details, such as a payment link. Its text can depend on the
+        /// totals, for example to include the balance due.
+        /// </summary>
+        /// <param name="text">Builds the QR code's text from the totals.</param>
+        /// <param name="caption">A short line under the code; defaults to the "Scan to pay" label.</param>
+        public TSelf PaymentQrCode(Func<DocumentTotals, string> text, string? caption = null)
+        {
+            QrText = text ?? throw new ArgumentNullException(nameof(text));
+            QrCaption = caption;
+            return This;
+        }
+
+        /// <summary>A QR code next to the payment details, such as a payment link.</summary>
+        /// <param name="text">The QR code's text.</param>
+        /// <param name="caption">A short line under the code; defaults to the "Scan to pay" label.</param>
+        public TSelf PaymentQrCode(string text, string? caption = null)
+        {
+            if (text == null)
+            {
+                throw new ArgumentNullException(nameof(text));
+            }
+
+            return PaymentQrCode(_ => text, caption);
+        }
+
+        /// <summary>
+        /// An EPC QR code (GiroCode) for the balance due, which banking apps in the euro area scan to
+        /// pre-fill a SEPA transfer. The document must be in euros. Also adds the IBAN and BIC to the
+        /// payment details. The reference defaults to the document number.
+        /// </summary>
+        /// <param name="iban">The IBAN to pay into.</param>
+        /// <param name="bic">The BIC, if any.</param>
+        /// <param name="beneficiary">The account holder; defaults to the seller's name.</param>
+        /// <param name="reference">The payment reference; defaults to the document number.</param>
+        public TSelf SepaQrCode(string iban, string? bic = null, string? beneficiary = null, string? reference = null)
+        {
+            if (!PaymentQr.IsValidIban(iban))
+            {
+                throw new ArgumentException($"'{iban}' is not a valid IBAN.", nameof(iban));
+            }
+
+            PaymentAccount(iban, bic);
+            return PaymentQrCode(totals =>
+            {
+                if (!string.Equals(_currency, "EUR", StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException($"An EPC QR code is for euro payments; this document is in {_currency}.");
+                }
+
+                var name = beneficiary ?? SellerValue?.NameValue
+                    ?? throw new InvalidOperationException("Set the seller's name or pass a beneficiary for the EPC QR code.");
+                var amount = ShowBalance ? totals.BalanceDue : totals.Total;
+                return PaymentQr.Epc(name, iban, amount >= 0.01m ? amount : (decimal?)null, reference ?? Number, bic);
+            });
+        }
+
+        /// <summary>
+        /// When the goods or services were delivered, shown under the date. E-invoices without one
+        /// give the issue date as the delivery date.
+        /// </summary>
+        public TSelf DeliveryDate(DateTime date)
+        {
+            DeliveryDateValue = date;
+            return This;
+        }
+
+        /// <summary>
+        /// The bank account to pay into. Adds the IBAN and BIC to the payment details, and e-invoices
+        /// name SEPA credit transfer to this account as the means of payment.
+        /// </summary>
+        /// <param name="iban">The IBAN; its check digits are verified.</param>
+        /// <param name="bic">The BIC, if any.</param>
+        public TSelf PaymentAccount(string iban, string? bic = null)
+        {
+            if (!PaymentQr.IsValidIban(iban))
+            {
+                throw new ArgumentException($"'{iban}' is not a valid IBAN.", nameof(iban));
+            }
+
+            if (IbanValue == null)
+            {
+                PaymentDetail("IBAN", iban);
+                if (!string.IsNullOrEmpty(bic))
+                {
+                    PaymentDetail("BIC", bic!);
+                }
+            }
+
+            IbanValue = iban;
+            BicValue = bic;
+            return This;
+        }
+
+        /// <summary>
+        /// Why 0% lines carry no VAT, such as "Kleinunternehmer gemäß § 19 UStG". Printed under the
+        /// totals, and e-invoices then mark those lines exempt (category E) instead of zero-rated (Z).
+        /// </summary>
+        public TSelf TaxExemption(string reason)
+        {
+            ExemptionReason = string.IsNullOrWhiteSpace(reason) ? throw new ArgumentException("Give the reason for the exemption.", nameof(reason)) : reason;
+            return This;
+        }
+
+        /// <summary>
+        /// Makes the PDF an e-invoice: PDF/A-3b with Factur-X / ZUGFeRD 2 XML embedded, which
+        /// accounting systems read instead of the printed page. Needs structured addresses
+        /// (<see cref="PartyDescriptor.PostalAddress"/>) for seller and buyer, and the seller's VAT number.
+        /// </summary>
+        /// <param name="profile">How much the XML carries; EN 16931 is the usual choice.</param>
+        protected TSelf EnableEInvoice(EInvoiceProfile profile)
+        {
+            EInvoiceValue = profile;
+            return This;
+        }
+
         /// <summary>A JPEG or PNG logo shown at the top left, <paramref name="height"/> points tall.</summary>
         public TSelf Logo(byte[] image, double height = 48)
         {
@@ -324,26 +459,34 @@ namespace FreePdf.Documents
 
             var subtotal = lines.Sum(l => l.Net);
             var discount = _discountPercent > 0 ? money.Round(subtotal * _discountPercent / 100) : Math.Min(_discountAmount, Math.Max(0, subtotal));
-            var factor = subtotal == 0 ? 0 : (subtotal - discount) / subtotal;
             var shipping = money.Round(_shipping);
 
-            var bases = new SortedDictionary<decimal, decimal>();
-            foreach (var group in lines.GroupBy(l => l.TaxRate))
+            // Spread the discount over the rates in proportion to their lines, giving the last rate
+            // the remainder, so the parts add up to the discount exactly.
+            var groups = lines.GroupBy(l => l.TaxRate).OrderBy(g => g.Key).Select(g => (Rate: g.Key, Net: g.Sum(l => l.Net))).ToList();
+            if (shipping != 0 && groups.All(g => g.Rate != _shippingTaxRate))
             {
-                bases[group.Key] = group.Sum(l => l.Net) * factor;
+                groups.Add((_shippingTaxRate, 0m));
+                groups.Sort((x, y) => x.Rate.CompareTo(y.Rate));
             }
 
-            if (shipping != 0)
+            var breakdown = new List<RateBreakdown>();
+            var allocated = 0m;
+            var lastWithLines = groups.FindLastIndex(g => g.Net != 0);
+            for (var i = 0; i < groups.Count; i++)
             {
-                bases[_shippingTaxRate] = (bases.TryGetValue(_shippingTaxRate, out var b) ? b : 0) + shipping;
+                var (rate, net) = groups[i];
+                var share = i == lastWithLines ? discount - allocated : subtotal == 0 ? 0 : money.Round(discount * net / subtotal);
+                allocated += share;
+                var ship = rate == _shippingTaxRate ? shipping : 0;
+                var basis = net - share + ship;
+                breakdown.Add(new RateBreakdown(rate, net, share, ship, basis, money.Round(basis * rate / 100)));
             }
 
-            var taxes = bases.Where(p => p.Key > 0)
-                .Select(p => new TaxTotal(p.Key, money.Round(p.Value), money.Round(p.Value * p.Key / 100)))
-                .ToList();
+            var taxes = breakdown.Where(r => r.Rate > 0).Select(r => new TaxTotal(r.Rate, r.Basis, r.Tax)).ToList();
 
             var totalBeforePaid = subtotal - discount + shipping + taxes.Sum(t => t.Amount);
-            return new DocumentTotals(lines, subtotal, discount, shipping, taxes, _paid ?? DefaultPaid(totalBeforePaid));
+            return new DocumentTotals(lines, subtotal, discount, shipping, taxes, _paid ?? DefaultPaid(totalBeforePaid)) { Breakdown = breakdown };
         }
 
         /// <summary>Builds the layout document, so it can be adjusted or generated later.</summary>
@@ -389,6 +532,11 @@ namespace FreePdf.Documents
                 {
                     yield return (label, value!);
                 }
+            }
+
+            if (DeliveryDateValue is DateTime delivered)
+            {
+                yield return (Words.DeliveryDate, money.Date(delivered, _dateFormat));
             }
 
             if (!string.IsNullOrEmpty(ReferenceValue))
@@ -445,6 +593,23 @@ namespace FreePdf.Documents
             _due = null;
             return this;
         }
+
+        /// <summary>
+        /// Makes the PDF a Factur-X / ZUGFeRD 2 e-invoice: PDF/A-3b with the invoice's CII XML
+        /// embedded as factur-x.xml. Seller and buyer need a <see cref="PartyDescriptor.PostalAddress"/>,
+        /// the seller a VAT number, and an amount due needs a due date or payment terms.
+        /// </summary>
+        /// <param name="profile">How much the XML carries (default EN 16931).</param>
+        public Invoice EInvoice(EInvoiceProfile profile = EInvoiceProfile.EN16931) => EnableEInvoice(profile);
+
+        /// <summary>The invoice as UN/CEFACT CII XML (the Factur-X / ZUGFeRD format), for sending on its own.</summary>
+        /// <param name="profile">How much the XML carries (default EN 16931).</param>
+        /// <exception cref="InvalidOperationException">Data the standard requires is missing.</exception>
+        public string ToCiiXml(EInvoiceProfile profile = EInvoiceProfile.EN16931) => CiiWriter.Write(this, profile, "380", DueDate, null);
+
+        internal override string? EInvoiceXml(EInvoiceProfile profile) => ToCiiXml(profile);
+
+        private DateTime? DueDate => _due ?? (_dueDays is int days ? IssueDate.AddDays(days) : (DateTime?)null);
 
         /// <inheritdoc />
         protected override string DefaultTitle(DocumentLabels labels) => labels.Invoice;
@@ -518,6 +683,17 @@ namespace FreePdf.Documents
 
         /// <inheritdoc />
         protected override bool ShowsBalance => false;
+
+        /// <summary>Makes the PDF a Factur-X / ZUGFeRD 2 e-invoice (a credit note, type 381). See <see cref="Invoice.EInvoice"/>.</summary>
+        /// <param name="profile">How much the XML carries (default EN 16931).</param>
+        public CreditNote EInvoice(EInvoiceProfile profile = EInvoiceProfile.EN16931) => EnableEInvoice(profile);
+
+        /// <summary>The credit note as UN/CEFACT CII XML (the Factur-X / ZUGFeRD format).</summary>
+        /// <param name="profile">How much the XML carries (default EN 16931).</param>
+        /// <exception cref="InvalidOperationException">Data the standard requires is missing.</exception>
+        public string ToCiiXml(EInvoiceProfile profile = EInvoiceProfile.EN16931) => CiiWriter.Write(this, profile, "381", null, _original);
+
+        internal override string? EInvoiceXml(EInvoiceProfile profile) => ToCiiXml(profile);
 
         /// <inheritdoc />
         protected override string DefaultTitle(DocumentLabels labels) => labels.CreditNote;
