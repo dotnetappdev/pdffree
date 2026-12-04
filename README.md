@@ -262,19 +262,28 @@ To serve a generated PDF from ASP.NET Core, return `Results.File(pdf, "applicati
 
 ## Demo site
 
-`samples/FreePdf.Demo` is a Blazor WebAssembly site modelled on the QuickGrid sample site. Its sidebar lists the samples, and each page shows live options, the generated pages, the exact source code and a download button. It covers:
-- business documents: invoices, e-invoices (with the embedded XML), quotes, receipts, credit notes and DIN letters;
-- layout: text, tables, rows and images, and barcodes;
+`samples/FreePdf.Demo` is the live demo, a **Blazor WebAssembly site on .NET 10** modelled on the QuickGrid sample site. Every example on it is live, not a picture. Change an option, such as the language, currency, tax rate, line items, letter form or number of table rows, and FreePdf builds the PDF again in your browser. FreePdf's own renderer then draws the new pages on screen. Each example also shows:
+- the exact C# that produced it;
+- an *Open* and a *Download PDF* button.
+
+The examples:
+- business documents: invoices, e-invoices (with the embedded `factur-x.xml`), quotes, receipts, credit notes and DIN 5008 letters;
+- layout: text and fonts, tables and pagination, rows, columns and images, and QR codes and barcodes;
 - a PDF viewer that opens any file and shows its pages, text, metadata and attachments.
 
-Nothing is uploaded: generation, parsing and rendering all run in the browser, with SkiaSharp compiled to WebAssembly.
+Nothing is uploaded: SkiaSharp is compiled to WebAssembly, so generating, parsing and rendering all happen on the visitor's machine.
+
+The site needs the .NET 10 SDK (its folder has its own `global.json`). The libraries themselves still build with the .NET 8 SDK.
 
 ```bash
+cd samples/FreePdf.Demo
 dotnet workload install wasm-tools        # once; SkiaSharp's native code is linked into the WebAssembly runtime
-dotnet run --project samples/FreePdf.Demo
+dotnet run
 ```
 
-`.github/workflows/demo.yml` publishes it to GitHub Pages on every push to `main`. In the repository's Settings → Pages, set the source to **GitHub Actions** once.
+`.github/workflows/demo.yml` publishes the site to GitHub Pages on every push to `main`. In the repository's Settings → Pages, set the source to **GitHub Actions** once.
+
+The screenshots below are for this README only; they were taken from the running site.
 
 | | |
 |---|---|

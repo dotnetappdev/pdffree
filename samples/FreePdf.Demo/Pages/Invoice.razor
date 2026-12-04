@@ -1,5 +1,5 @@
 @page "/invoice"
-@inject Assets Assets
+@inject SampleAssets Files
 
 <PageHeader Title="Invoice">
     <code>Invoice.Create(…)</code> builds an invoice from parties, line items and settings. Totals are
@@ -59,7 +59,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _logo = await Assets.GetAsync("img/logo.png");
+        _logo = await Files.GetAsync("img/logo.png");
         _ready = true;
     }
 

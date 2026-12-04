@@ -26,12 +26,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The demo runs on .NET 10 (samples/FreePdf.Demo/global.json); the libraries it uses target net8.0.
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          global-json-file: samples/FreePdf.Demo/global.json
       # SkiaSharp's native code is linked into the WebAssembly runtime, which needs Emscripten.
       - run: dotnet workload install wasm-tools
-      - run: dotnet publish samples/FreePdf.Demo -c Release -o publish
+        working-directory: samples/FreePdf.Demo
+      - run: dotnet publish -c Release -o ../../publish
+        working-directory: samples/FreePdf.Demo
       - name: Serve from /<repository>/ and fall back to the app for deep links
         run: |
           base="/${GITHUB_REPOSITORY#*/}/"

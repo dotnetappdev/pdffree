@@ -28,7 +28,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   - EPC payment QR codes (`SepaQrCode`, `PaymentQr.Epc`, `PaymentQr.IsValidIban`) and `PaymentQrCode`.
   - `PaymentAccount`, `TaxExemption` and `DeliveryDate`.
   - `PartyDescriptor.PostalAddress` and `LineItemDescriptor.UnitCode`.
-- Demo site (`samples/FreePdf.Demo`): Blazor WebAssembly samples with live previews drawn by FreePdf's renderer, plus a GitHub Pages workflow.
+- Demo site (`samples/FreePdf.Demo`): live examples in Blazor WebAssembly on .NET 10, with previews drawn by FreePdf's renderer, plus a GitHub Pages workflow.
 
 ### Changed
 - `FreePdf.Documents`: the document discount is split across tax rates so the parts add up to it exactly.

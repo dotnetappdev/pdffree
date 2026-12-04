@@ -3,7 +3,7 @@ using System.Reflection;
 namespace FreePdf.Demo;
 
 /// <summary>Files the samples use: the logo, photo, and the samples' own source code.</summary>
-public sealed class Assets(HttpClient http)
+public sealed class SampleAssets(HttpClient http)
 {
     private readonly Dictionary<string, byte[]> _files = new();
 

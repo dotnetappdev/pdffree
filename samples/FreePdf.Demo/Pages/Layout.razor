@@ -1,5 +1,5 @@
 @page "/layout"
-@inject Assets Assets
+@inject SampleAssets Files
 
 <PageHeader Title="Rows, columns and images">
     Containers nest: a <code>Row</code> places items side by side (fixed, relative or auto widths), a
@@ -23,8 +23,8 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _options.Logo = await Assets.GetAsync("img/logo.png");
-        _options.Photo = await Assets.GetAsync("img/lamp.jpg");
+        _options.Logo = await Files.GetAsync("img/logo.png");
+        _options.Photo = await Files.GetAsync("img/lamp.jpg");
         _ready = true;
     }
 }
