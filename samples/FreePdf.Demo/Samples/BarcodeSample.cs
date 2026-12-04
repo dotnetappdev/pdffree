@@ -42,12 +42,12 @@ public static class BarcodeSample
                 col.Item().Text("Code 128").Bold();
                 col.Item().Width(260).Barcode(o.BarcodeText).BarHeight(46).Color(o.Color);
 
-                col.Item().Text("EPC payment QR code (GiroCode)").Bold();
+                col.Item().Text("EPC payment QR code (SEPA transfer)").Bold();
                 col.Item().Row(row =>
                 {
                     row.Spacing(16);
-                    row.ConstantItem(100).QrCode(PaymentQr.Epc("Muster GmbH", "DE89 3704 0044 0532 0130 00", 149.90m, "RE-2026-117", "COBADEFFXXX"));
-                    row.RelativeItem().AlignMiddle().Text("Euro-area banking apps scan this to pre-fill a SEPA transfer of €149.90 to Muster GmbH with reference RE-2026-117.")
+                    row.ConstantItem(100).QrCode(PaymentQr.Epc("Liffey Software Ltd", "IE29 AIBK 9311 5212 3456 78", 149.90m, "INV-2026-117", "AIBKIE2D"));
+                    row.RelativeItem().AlignMiddle().Text("Euro-area banking apps scan this to pre-fill a SEPA transfer of €149.90 to Liffey Software Ltd with reference INV-2026-117.")
                         .FontColor("#555555");
                 });
             });

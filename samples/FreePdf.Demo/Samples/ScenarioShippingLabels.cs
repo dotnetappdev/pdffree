@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreePdf.Layout;
 
 namespace FreePdf.Demo.Samples;
@@ -47,7 +48,7 @@ public static class ScenarioShippingLabels
                                     label.Item().Background(l.Express ? "#000000" : o.Accent).Padding(8).Row(r =>
                                     {
                                         r.RelativeItem().Text(l.Express ? "EXPRESS 24" : "STANDARD 48").FontSize(18).Bold().FontColor("#FFFFFF");
-                                        r.AutoItem().AlignMiddle().Text($"{l.Weight:0.0} kg").FontSize(12).Bold().FontColor("#FFFFFF");
+                                        r.AutoItem().AlignMiddle().Text($"{l.Weight.ToString("0.0", CultureInfo.InvariantCulture)} kg").FontSize(12).Bold().FontColor("#FFFFFF");
                                     });
                                     label.Item().Padding(8).Row(r =>
                                     {

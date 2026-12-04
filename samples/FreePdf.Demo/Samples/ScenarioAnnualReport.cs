@@ -126,7 +126,7 @@ public static class ScenarioAnnualReport
                                     angle += sweep;
                                 }
 
-                                c.Text(cx, cy - 6, $"£{total:0.0}m", TextAnchor.Center).FontSize(12).Bold();
+                                c.Text(cx, cy - 6, $"£{total.ToString("0.0", Gb)}m", TextAnchor.Center).FontSize(12).Bold();
                                 c.Text(cx, cy + 9, "revenue", TextAnchor.Center).FontSize(7).FontColor("#6B7280");
                             });
                         });

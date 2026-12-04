@@ -54,7 +54,7 @@ public static class TextSample
                     t.Span(".");
                 });
 
-                col.Item().Text("Unicode: Grüße aus Köln · Français : « élève » · Español: ¿año? · Ελληνικά · Русский · €£¥ ½ ≠ ≤ → ✓");
+                col.Item().Text("Unicode: café, naïve, résumé, jalapeño · “curly quotes” — dashes · £ € ¥ ½ × ≠ ≤ → ✓");
 
                 col.Item().PaddingTop(6).Text("The bundled families").Bold();
                 foreach (var family in new[] { FontManager.Sans, FontManager.Serif, FontManager.Mono })

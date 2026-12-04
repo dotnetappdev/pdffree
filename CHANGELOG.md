@@ -7,6 +7,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Fixed
 - Demo: `dotnet run` (Development environment) failed at startup because a singleton depended on the scoped `HttpClient`.
 
+### Changed
+- Demo: every PDF is in English. The e-invoice is now from an Irish company (EUR, 23% VAT, English labels), the German fee notice is replaced by an English licence fee notice in the same window-envelope layout, the invoice's language menu offers UK and US English only, and the Unicode line on the text page uses English words. Amounts and decimals in the tables, annual report and shipping labels no longer follow the visitor's browser language (a German browser showed "52,05 €" for "£52.05").
+
 ### Added
 - Demo: every PDF shows the code that built it under the preview, as the QuickGrid samples do. Only the method behind that PDF and what it uses are shown (on pages with several letters, the selected one), with a *Whole file* switch and a *Copy* button. The *C# document* tab follows the same PDF. The quote, receipt and credit note samples are now separate methods.
 - Demo: *Medical letters*, five healthcare letters built with `Letter`: a clinic letter to a GP, a discharge summary, an urgent referral, an appointment letter with a tear-off reply slip and a results letter with a trend chart, each with a confidential marking and an optional large-print theme.

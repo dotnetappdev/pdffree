@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreePdf.Layout;
 
 namespace FreePdf.Demo.Samples;
@@ -11,6 +12,8 @@ public sealed class TableOptions
 
 public static class TableSample
 {
+    private static readonly CultureInfo Gb = CultureInfo.GetCultureInfo("en-GB"); // £ and 1,234.50, whatever the visitor's browser uses
+
     private static readonly string[] Regions = { "North", "South", "East", "West", "Central" };
     private static readonly string[] Products = { "Widgets", "Gadgets", "Sprockets", "Gizmos", "Doohickeys", "Thingamajigs" };
 
@@ -68,13 +71,13 @@ public static class TableSample
                         Cell().Text(r.Id.ToString()).FontColor("#888888");
                         Cell().Text(r.Region);
                         Cell().Text(r.Product);
-                        Cell().Text(r.Units.ToString("N0")).AlignRight();
-                        Cell().Text(r.Price.ToString("C")).AlignRight();
-                        Cell().Text((r.Units * r.Price).ToString("C")).AlignRight();
+                        Cell().Text(r.Units.ToString("N0", Gb)).AlignRight();
+                        Cell().Text(r.Price.ToString("C", Gb)).AlignRight();
+                        Cell().Text((r.Units * r.Price).ToString("C", Gb)).AlignRight();
                     }
 
                     table.Cell(columnSpan: 5).PaddingVertical(6).Text("Total").Bold().AlignRight();
-                    table.Cell().PaddingVertical(6).Text(rows.Sum(r => r.Units * r.Price).ToString("C")).Bold().AlignRight();
+                    table.Cell().PaddingVertical(6).Text(rows.Sum(r => r.Units * r.Price).ToString("C", Gb)).Bold().AlignRight();
                 });
 
                 page.Footer().AlignRight().Text(t =>

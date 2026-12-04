@@ -14,49 +14,49 @@ public static class EInvoiceSample
 {
     /// <summary>
     /// A ZUGFeRD 2 / Factur-X invoice: a PDF/A-3b that people read, with the same invoice as
-    /// CII XML inside it for accounting software.
+    /// CII XML inside it for accounting software. The companies are made up.
     /// </summary>
     public static Invoice Create(EInvoiceOptions o)
     {
-        var invoice = Invoice.Create("RE-2026-117")
+        var invoice = Invoice.Create("INV-2026-117")
             .Issued(new DateTime(2026, 12, 4)).DueInDays(14).DeliveryDate(new DateTime(2026, 11, 30))
             .Seller(s => s
-                .Name("Muster Software GmbH")
-                .PostalAddress("Hauptstraße 1", "10115", "Berlin", "DE")
-                .Email("rechnung@muster.example")
-                .TaxId("DE123456789", "USt-IdNr.")
-                .RegistrationNumber("HRB 12345 B", "Handelsregister"))
+                .Name("Liffey Software Ltd")
+                .PostalAddress("1 Grand Canal Square", "D02 X285", "Dublin", "IE")
+                .Email("accounts@liffey-software.example")
+                .TaxId("IE1234567T", "VAT no.")
+                .RegistrationNumber("654321", "Company no."))
             .Buyer(b => b
-                .Name("Beispiel AG")
-                .Contact("Erika Mustermann")
-                .PostalAddress("Marktplatz 42", "80331", "München", "DE")
-                .TaxId("DE987654321", "USt-IdNr."))
-            .Reference("04011000-12345-34")
-            .Labels(DocumentLabels.German)
-            .Currency("EUR", CultureInfo.GetCultureInfo("de-DE"));
+                .Name("Shannon Logistics Ltd")
+                .Contact("Aoife Byrne")
+                .PostalAddress("Dock Road", "V94 E7F2", "Limerick", "IE")
+                .TaxId("IE7654321W", "VAT no."))
+            .Reference("PO-58213")
+            .Labels(DocumentLabels.English)
+            .Currency("EUR", CultureInfo.GetCultureInfo("en-IE"));
 
         if (o.SmallBusiness)
         {
-            invoice.TaxRate(0).TaxExemption("Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.");
+            invoice.TaxRate(0).TaxExemption("VAT not charged: the supplier is below the VAT registration threshold.");
         }
         else
         {
-            invoice.TaxRate(19);
+            invoice.TaxRate(23);
         }
 
         invoice
-            .Item(i => i.Description("Softwareentwicklung").Detail("November 2026").Quantity(32, "Std.").UnitPrice(95m))
-            .Item(i => i.Description("Lizenz FreePdf Pro").Quantity(12, "Monate").UnitPrice(19.90m))
-            .Item(i => i.Description("Fachbuch").Quantity(1, "Stk").UnitPrice(39.90m).TaxRate(o.SmallBusiness ? 0 : 7))
-            .PaymentTerms("Zahlbar innerhalb von 14 Tagen ohne Abzug.");
+            .Item(i => i.Description("Software development").Detail("November 2026").Quantity(32, "hrs").UnitPrice(95m))
+            .Item(i => i.Description("FreePdf Pro licence").Quantity(12, "months").UnitPrice(19.90m))
+            .Item(i => i.Description("Training day").Detail("Reduced rate").Quantity(1, "day").UnitPrice(390m).TaxRate(o.SmallBusiness ? 0 : 13.5m))
+            .PaymentTerms("Payment due within 14 days of the invoice date.");
 
         if (o.PaymentQr)
         {
-            invoice.SepaQrCode("DE89 3704 0044 0532 0130 00", "COBADEFFXXX");
+            invoice.SepaQrCode("IE29 AIBK 9311 5212 3456 78", "AIBKIE2D");
         }
         else
         {
-            invoice.PaymentAccount("DE89 3704 0044 0532 0130 00", "COBADEFFXXX");
+            invoice.PaymentAccount("IE29 AIBK 9311 5212 3456 78", "AIBKIE2D");
         }
 
         return invoice.EInvoice(o.Profile);

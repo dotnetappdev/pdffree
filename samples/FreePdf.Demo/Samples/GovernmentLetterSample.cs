@@ -8,7 +8,7 @@ public enum GovernmentTemplate
     CouncilTaxBill,
     TaxAssessment,
     BenefitDecision,
-    GermanFeeNotice,
+    LicenceFeeNotice,
 }
 
 public sealed class GovernmentLetterOptions
@@ -27,7 +27,7 @@ public static class GovernmentLetterSample
     {
         GovernmentTemplate.TaxAssessment => TaxAssessment(o),
         GovernmentTemplate.BenefitDecision => BenefitDecision(o),
-        GovernmentTemplate.GermanFeeNotice => GermanFeeNotice(o),
+        GovernmentTemplate.LicenceFeeNotice => LicenceFeeNotice(o),
         _ => CouncilTaxBill(o),
     };
 
@@ -198,51 +198,52 @@ public static class GovernmentLetterSample
         return letter.GeneratePdf();
     }
 
-    // A German fee notice (Gebührenbescheid) in DIN 5008 form B, with the legal remedy notice and a SEPA payment QR code.
-    private static byte[] GermanFeeNotice(GovernmentLetterOptions o)
+    // A licence fee notice from an Irish council in the window-envelope layout (DIN 5008 form B, which fits a DL
+    // window envelope), with appeal rights and a SEPA payment QR code that banking apps can scan.
+    private static byte[] LicenceFeeNotice(GovernmentLetterOptions o)
     {
         var letter = Letter.Create()
             .Layout(LetterLayout.Din5008B)
-            .Labels(DocumentLabels.German).Culture("de-DE")
-            .From(s => s.Name("Stadt Musterstadt").Address("Ordnungsamt", "Rathausplatz 1", "12345 Musterstadt")
-                .Phone("01234 567-320").Email("amt32@musterstadt.example"))
-            .To(r => r.Name(o.Recipient).Address("Lindenstraße 12", "12345 Musterstadt"))
+            .Culture("en-IE")
+            .From(s => s.Name("Fenmore County Council").Address("Roads and Transportation", "County Hall", "Fenmore F45 KX20")
+                .Phone("021 496 0320").Email("roads@fenmore.example"))
+            .To(r => r.Name(o.Recipient).Address("12 Linden Terrace", "Fenmore F45 TR61"))
             .Date(new DateTime(2027, 4, 19))
-            .Reference("Aktenzeichen", "32.1-" + o.Reference)
-            .Reference("Sachbearbeitung", "Frau Krüger")
+            .Reference("Our reference", "RL-" + o.Reference)
+            .Reference("Contact", "Ms Clare Keane")
             .Theme(t => t.Accent("#8A1C1C"))
-            .Subject("Gebührenbescheid für die Sondernutzung öffentlicher Verkehrsfläche")
-            .Salutation("Sehr geehrte Damen und Herren,")
-            .Paragraph("für die Aufstellung eines Baugerüsts vor dem Grundstück Lindenstraße 12 vom 1. bis 30. April 2027 setze ich nach der Sondernutzungsgebührensatzung der Stadt Musterstadt folgende Gebühren fest:")
+            .Subject("Notice of fees: scaffolding licence for 12 Linden Terrace")
+            .Salutation("Dear Sir or Madam,")
+            .Paragraph("You were granted a licence to place scaffolding on the public footpath outside 12 Linden Terrace from 1 to 30 April 2027. Under the council's Roads Licensing Bye-Laws, the following fees are now due:")
             .Summary(s => s
-                .Title("Festgesetzte Gebühren")
-                .Row("Sondernutzung, 18 m² × 30 Tage × 0,50 €", "270,00 €")
-                .Row("Verwaltungsgebühr", "35,00 €")
-                .Total("Zu zahlen", "305,00 €"))
-            .Paragraph("Bitte überweisen Sie den Betrag bis zum 19. Mai 2027 unter Angabe des Aktenzeichens auf das unten genannte Konto der Stadtkasse.")
-            .Heading("Rechtsbehelfsbelehrung")
-            .Paragraph("Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden. Der Widerspruch ist schriftlich oder zur Niederschrift bei der Stadt Musterstadt, Rathausplatz 1, 12345 Musterstadt, einzulegen.")
-            .Callout("Hinweis", "Ein Widerspruch hat keine aufschiebende Wirkung. Die Gebühr ist auch dann fristgerecht zu zahlen.")
-            .Closing("Mit freundlichen Grüßen")
-            .Signatory("Im Auftrag", "Krüger")
-            .Footer("Stadtkasse Musterstadt · IBAN DE02 1203 0000 0000 2020 51 · BIC BYLADEM1001 · Fiktive Stadt für die FreePdf-Demo")
+                .Title("Fees due")
+                .Row("Use of the footpath, 18 m² × 30 days × €0.50", "€270.00")
+                .Row("Administration fee", "€35.00")
+                .Total("To pay", "€305.00"))
+            .Paragraph("Please pay by 19 May 2027, quoting your reference, to the council's account shown below.")
+            .Heading("Your right to appeal")
+            .Paragraph("If you think these fees are wrong, you can appeal in writing within one month of the date of this notice to Fenmore County Council, County Hall, Fenmore F45 KX20.")
+            .Callout("Please note", "Making an appeal does not pause the fees. Please pay by the due date; we will refund you if your appeal succeeds.")
+            .Closing("Yours faithfully,")
+            .Signatory("Clare Keane", "Roads Licensing Officer")
+            .Footer("Fenmore County Council · IBAN IE64 IRCE 9205 0112 3456 78 · BIC IRCEIE2D · A fictional council for the FreePdf demo")
             .PageNumbers();
 
         if (o.Marking)
         {
-            letter.Marking("VERTRAULICH");
+            letter.Marking("OFFICIAL");
         }
 
         if (o.PaymentSlip)
         {
             letter.PaymentSlip(p => p
-                .Title("Überweisung")
-                .CutLine("Zahlungsinformation für Ihre Überweisung")
-                .Line("Empfänger", "Stadtkasse Musterstadt")
-                .Line("IBAN", "DE02 1203 0000 0000 2020 51")
-                .Line("Verwendungszweck", "32.1-" + o.Reference)
-                .Amount("Betrag", "305,00 €")
-                .QrCode(PaymentQr.Epc("Stadtkasse Musterstadt", "DE02120300000000202051", 305.00m, "32.1-" + o.Reference, "BYLADEM1001"), "Mit der Banking-App scannen"));
+                .Title("Bank transfer")
+                .CutLine("Payment details for your bank transfer")
+                .Line("Pay to", "Fenmore County Council")
+                .Line("IBAN", "IE64 IRCE 9205 0112 3456 78")
+                .Line("Reference", "RL-" + o.Reference)
+                .Amount("Amount", "€305.00")
+                .QrCode(PaymentQr.Epc("Fenmore County Council", "IE64IRCE92050112345678", 305.00m, "RL-" + o.Reference, "IRCEIE2D"), "Scan with your banking app"));
         }
 
         return letter.GeneratePdf();

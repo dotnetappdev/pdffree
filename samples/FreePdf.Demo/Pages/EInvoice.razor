@@ -2,8 +2,8 @@
 
 <PageHeader Title="E-invoice (ZUGFeRD / Factur-X)">
     Call <code>.EInvoice()</code> on an invoice and the PDF becomes a PDF/A-3b with the invoice as
-    UN/CEFACT CII XML embedded (<code>factur-x.xml</code>), as required for B2B e-invoicing in Germany and
-    France. Seller and buyer need structured addresses and the seller a VAT number; FreePdf lists anything
+    UN/CEFACT CII XML embedded (<code>factur-x.xml</code>), the EN 16931 e-invoice format
+    used across the EU (required for B2B e-invoicing in Germany and France). Seller and buyer need structured addresses and the seller a VAT number; FreePdf lists anything
     missing. The XML passes the official Factur-X schemas and the EN 16931 rules.
 </PageHeader>
 
@@ -17,7 +17,7 @@
             </select>
         </Field>
         <label class="check"><input type="checkbox" @bind="_options.PaymentQr" @bind:after="UpdateXml" /> SEPA payment QR code</label>
-        <label class="check"><input type="checkbox" @bind="_options.SmallBusiness" @bind:after="UpdateXml" /> Small business, no VAT (§ 19 UStG)</label>
+        <label class="check"><input type="checkbox" @bind="_options.SmallBusiness" @bind:after="UpdateXml" /> Small business, not VAT registered</label>
     </Options>
 </DemoFrame>
 

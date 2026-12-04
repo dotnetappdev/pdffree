@@ -242,20 +242,20 @@ DocumentTotals totals = invoice.CalculateTotals();   // the same figures the PDF
 ### Payment QR codes
 
 ```csharp
-invoice.Currency("EUR").SepaQrCode("DE89 3704 0044 0532 0130 00", "COBADEFFXXX");
+invoice.Currency("EUR").SepaQrCode("IE29 AIBK 9311 5212 3456 78", "AIBKIE2D");
 ```
 
-This prints an EPC QR code (GiroCode) for the balance due next to the payment details. Banking apps across the euro area scan it to pre-fill the transfer. The IBAN's check digits are verified. `PaymentQrCode(text)` prints any other QR code, such as a payment link, and `PaymentQr.Epc(...)` builds the EPC text on its own.
+This prints an EPC QR code (a SEPA transfer code, also called GiroCode) for the balance due next to the payment details. Banking apps across the euro area scan it to pre-fill the transfer. The IBAN's check digits are verified. `PaymentQrCode(text)` prints any other QR code, such as a payment link, and `PaymentQr.Epc(...)` builds the EPC text on its own.
 
 ### E-invoices: ZUGFeRD 2 and Factur-X
 
 ```csharp
-var invoice = Invoice.Create("RE-2026-117").Issued(new DateTime(2026, 12, 4)).DueInDays(14)
-    .Seller(s => s.Name("Muster GmbH").PostalAddress("Hauptstraße 1", "10115", "Berlin", "DE").TaxId("DE123456789"))
-    .Buyer(b => b.Name("Beispiel AG").PostalAddress("Marktplatz 42", "80331", "München", "DE"))
-    .Currency("EUR", CultureInfo.GetCultureInfo("de-DE")).TaxRate(19)
-    .Item(i => i.Description("Beratung").Quantity(8, "Std.").UnitPrice(120m))
-    .PaymentAccount("DE89 3704 0044 0532 0130 00")
+var invoice = Invoice.Create("INV-2026-117").Issued(new DateTime(2026, 12, 4)).DueInDays(14)
+    .Seller(s => s.Name("Liffey Software Ltd").PostalAddress("1 Grand Canal Square", "D02 X285", "Dublin", "IE").TaxId("IE1234567T"))
+    .Buyer(b => b.Name("Shannon Logistics Ltd").PostalAddress("Dock Road", "V94 E7F2", "Limerick", "IE"))
+    .Currency("EUR", CultureInfo.GetCultureInfo("en-IE")).TaxRate(23)
+    .Item(i => i.Description("Consulting").Quantity(8, "hrs").UnitPrice(120m))
+    .PaymentAccount("IE29 AIBK 9311 5212 3456 78")
     .EInvoice();                                   // EInvoiceProfile.EN16931 (default) or Basic
 
 byte[] pdf = invoice.GeneratePdf();                // PDF/A-3b with factur-x.xml embedded
@@ -333,7 +333,7 @@ Letter.Create()
 - **`PaymentSlip`** adds a tear-off slip under a dashed cut line. It can hold a Code 128 barcode, a QR code (for example `PaymentQr.Epc(...)` for a SEPA transfer) and instructions.
 - **DIN 5008 letters** label the sender's phone, email and website in the information block, in the letter's language.
 
-The demo has four examples: a council tax bill, a US tax notice on Letter paper, a benefit decision and a German *Gebührenbescheid*.
+The demo has four examples: a council tax bill, a US tax notice on Letter paper, a benefit decision and a council licence fee notice in the window-envelope layout (DIN 5008 form B) with a SEPA payment QR code.
 
 ![Government letters in the demo](docs/images/demo-government.png)
 
@@ -500,7 +500,7 @@ The examples:
 - business documents: invoices, e-invoices (with the embedded `factur-x.xml`), quotes, receipts, credit notes and DIN 5008 letters;
 - English letters: a payment reminder, job offer, complaint reply, rent increase notice and reference in British English, and an American business letter;
 - medical letters: a clinic letter to a GP, a discharge summary, an urgent referral, an appointment letter with a reply slip and a blood results letter with a trend chart, each in normal or large print;
-- government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a German fee notice with a SEPA QR code;
+- government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a licence fee notice with a SEPA QR code;
 - layout: text and fonts, tables and pagination, rows, columns and images, QR codes and barcodes, and shapes and charts;
 - complex PDFs: a bank statement, annual report, product catalogue, event tickets, shipping labels, certificates, a payslip, a lab report, a contract and a rota calendar;
 - a PDF viewer that opens any file and shows its pages, text, metadata and attachments.

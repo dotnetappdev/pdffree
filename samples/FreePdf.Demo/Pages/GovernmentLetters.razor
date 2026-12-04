@@ -3,7 +3,7 @@
 
 <PageHeader Title="Government letters">
     Official letters built with <code>Letter.Create()</code>: a council tax bill, a tax notice on US Letter paper, a benefit
-    decision and a German <em>Gebührenbescheid</em> in DIN 5008. They use the building blocks official letters need:
+    decision and a council licence fee notice in the window-envelope layout. They use the building blocks official letters need:
     <code>Summary</code> panels, <code>Callout</code> boxes for deadlines and appeal rights, <code>Heading</code> and
     <code>Bullets</code>, a protective <code>Marking</code> on every page and a tear-off <code>PaymentSlip</code> with a
     barcode or payment QR code. All the organisations are made up.
@@ -16,7 +16,7 @@
                 <option value="@GovernmentTemplate.CouncilTaxBill">Council tax bill</option>
                 <option value="@GovernmentTemplate.TaxAssessment">Tax notice of assessment (US Letter)</option>
                 <option value="@GovernmentTemplate.BenefitDecision">Benefit decision</option>
-                <option value="@GovernmentTemplate.GermanFeeNotice">Gebührenbescheid (DIN 5008, German)</option>
+                <option value="@GovernmentTemplate.LicenceFeeNotice">Licence fee notice (window envelope, SEPA QR)</option>
             </select>
         </Field>
         <Field Label="Recipient"><input @bind="_options.Recipient" /></Field>

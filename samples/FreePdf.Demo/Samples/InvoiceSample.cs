@@ -31,14 +31,6 @@ public static class InvoiceSample
 {
     public static byte[] Build(InvoiceOptions o)
     {
-        var labels = o.Language switch
-        {
-            "de-DE" => DocumentLabels.German,
-            "fr-FR" => DocumentLabels.French,
-            "es-ES" => DocumentLabels.Spanish,
-            _ => DocumentLabels.English,
-        };
-
         var invoice = Invoice.Create("INV-2026-0042")
             .Issued(new DateTime(2026, 12, 4)).DueInDays(30)
             .Seller(s => s
@@ -51,7 +43,7 @@ public static class InvoiceSample
                 .Contact("Attn: Dana Whitfield")
                 .Address("400 Science Park", "Cambridge CB4 0WS"))
             .Reference("PO-88213")
-            .Labels(labels)
+            .Labels(DocumentLabels.English)
             .Currency(o.Currency, CultureInfo.GetCultureInfo(o.Language))
             .TaxRate(o.TaxRate)
             .Theme(t => t.Accent(o.Accent));
@@ -83,7 +75,7 @@ public static class InvoiceSample
         if (o.PaymentQr && o.Currency == "EUR")
         {
             // An EPC (GiroCode) QR code: euro-area banking apps scan it to pre-fill the transfer.
-            invoice.SepaQrCode("DE89 3704 0044 0532 0130 00", "COBADEFFXXX");
+            invoice.SepaQrCode("IE29 AIBK 9311 5212 3456 78", "AIBKIE2D");
         }
         else
         {
