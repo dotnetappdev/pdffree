@@ -65,6 +65,7 @@ namespace FreePdf.Documents
                                 {
                                     meta.Item().Row(r =>
                                     {
+                                        r.Spacing(8); // a long value wraps in its column, clear of its label
                                         r.RelativeItem().Text(label).FontColor(theme.MutedColor).AlignRight();
                                         r.ConstantItem(115).Text(value).AlignRight();
                                     });
@@ -75,11 +76,12 @@ namespace FreePdf.Documents
                         col.Item().Row(row =>
                         {
                             row.Spacing(20);
-                            Party(row.RelativeItem(), labels.From, doc.SellerValue, theme);
-                            Party(row.RelativeItem(), labels.BillTo, doc.BuyerValue, theme);
+                            var captions = doc.Captions;
+                            Party(row.RelativeItem(), captions.Issuer, doc.SellerValue, theme);
+                            Party(row.RelativeItem(), captions.Recipient, doc.BuyerValue, theme);
                             if (doc.ShipToValue != null)
                             {
-                                Party(row.RelativeItem(), labels.ShipTo, doc.ShipToValue, theme);
+                                Party(row.RelativeItem(), captions.Delivery, doc.ShipToValue, theme);
                             }
                         });
 

@@ -226,7 +226,22 @@ byte[] pdf = invoice.GeneratePdf();
 DocumentTotals totals = invoice.CalculateTotals();   // the same figures the PDF shows
 ```
 
-- **`Invoice`, `Quote`, `CreditNote` and `Receipt`** share one builder. Each line is rounded to the currency (yen has no decimals). Tax is calculated per rate after any document discount, and shipping is taxed at its own rate.
+- **`Invoice`, `Quote`, `CreditNote`, `Receipt` and `PurchaseOrder`** share one builder. Each line is rounded to the currency (yen has no decimals). Tax is calculated per rate after any document discount, and shipping is taxed at its own rate.
+- **Lists of lines:** pass a whole collection with `.Items(...)` instead of calling `.Item` once per line. It takes `LineItem` objects, or maps your own rows (a basket, an order's lines, database results). `Items` can be mixed with `Item` and called more than once; lines keep their order.
+
+  ```csharp
+  var lines = new List<LineItem>
+  {
+      new LineItem("Website design", 1, 4500m),
+      new LineItem("Support", 10.5m, 80m) { Unit = "hrs", Detail = "December", Discount = 10 },
+      new LineItem("Brochures", 500, 0.90m) { TaxRate = 0 },
+  };
+  Invoice.Create("INV-2026-0043").Items(lines);
+
+  // or straight from your own data
+  Receipt.Create("R-1001").Items(order.Lines, l => new LineItem(l.Name, l.Quantity, l.Price) { Detail = l.Sku });
+  ```
+- **`PurchaseOrder`** is the buyer's side: `.From(...)` (you), `.Supplier(...)`, `.DeliverTo(...)` and `.DeliverBy(date)`, with no balance due.
 - **Amounts and dates** follow the culture you choose, for example "£1,234.50" in en-GB or "1.234,50 €" in de-DE.
 - **Labels** come in English, German, French and Spanish, and you can change any of them: `.Labels(l => l.Tax = "GST")`.
 - **`Theme`** sets the accent colour, font, page size and margins.

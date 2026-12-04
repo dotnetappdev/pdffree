@@ -44,10 +44,16 @@ public static class EInvoiceSample
             invoice.TaxRate(23);
         }
 
+        // The lines as a list; each one becomes a line in the PDF and in the embedded XML.
+        var lines = new List<LineItem>
+        {
+            new("Software development", 32, 95m) { Detail = "November 2026", Unit = "hrs" },
+            new("FreePdf Pro licence", 12, 19.90m) { Unit = "months" },
+            new("Training day", 1, 390m) { Detail = "Reduced rate", Unit = "day", TaxRate = o.SmallBusiness ? 0 : 13.5m },
+        };
+
         invoice
-            .Item(i => i.Description("Software development").Detail("November 2026").Quantity(32, "hrs").UnitPrice(95m))
-            .Item(i => i.Description("FreePdf Pro licence").Quantity(12, "months").UnitPrice(19.90m))
-            .Item(i => i.Description("Training day").Detail("Reduced rate").Quantity(1, "day").UnitPrice(390m).TaxRate(o.SmallBusiness ? 0 : 13.5m))
+            .Items(lines)
             .PaymentTerms("Payment due within 14 days of the invoice date.");
 
         if (o.PaymentQr)

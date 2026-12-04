@@ -1,4 +1,5 @@
 @page "/invoice"
+@using FreePdf.Documents
 @inject SampleAssets Files
 
 <PageHeader Title="Invoice">
@@ -66,5 +67,5 @@
         return InvoiceSample.Build(_options);
     }
 
-    private void AddLine() => _options.Lines.Add(new InvoiceLine("New item", "", 1, "", 100m));
+    private void AddLine() => _options.Lines.Add(new LineItem("New item", 1, 100m));
 }

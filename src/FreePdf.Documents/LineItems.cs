@@ -86,6 +86,83 @@ namespace FreePdf.Documents
         }
     }
 
+    /// <summary>
+    /// One line as plain data, for building a document from a list: <c>invoice.Items(lines)</c>.
+    /// Only <see cref="Description"/> and <see cref="UnitPrice"/> are needed; the rest have defaults.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// var lines = new List&lt;LineItem&gt;
+    /// {
+    ///     new LineItem("Website design", 1, 1500m),
+    ///     new LineItem("Support", 10, 80m) { Unit = "hrs", Detail = "December" },
+    /// };
+    /// Invoice.Create("INV-1").Items(lines);
+    /// </code>
+    /// </example>
+    public sealed class LineItem
+    {
+        /// <summary>An empty line; set the properties.</summary>
+        public LineItem()
+        {
+        }
+
+        /// <summary>A line with a description, a quantity and a unit price.</summary>
+        public LineItem(string description, decimal quantity, decimal unitPrice)
+        {
+            Description = description;
+            Quantity = quantity;
+            UnitPrice = unitPrice;
+        }
+
+        /// <summary>What is being charged for.</summary>
+        public string Description { get; set; } = string.Empty;
+
+        /// <summary>A second, smaller line under the description, such as a date range or SKU.</summary>
+        public string? Detail { get; set; }
+
+        /// <summary>The quantity (default 1). Negative quantities are allowed for refunds.</summary>
+        public decimal Quantity { get; set; } = 1;
+
+        /// <summary>The unit, such as "hrs" or "kg".</summary>
+        public string? Unit { get; set; }
+
+        /// <summary>The price of one unit, before tax.</summary>
+        public decimal UnitPrice { get; set; }
+
+        /// <summary>The tax rate in percent; null uses the document's default rate.</summary>
+        public decimal? TaxRate { get; set; }
+
+        /// <summary>A discount on this line in percent.</summary>
+        public decimal Discount { get; set; }
+
+        /// <summary>The UN/ECE Recommendation 20 unit code for e-invoices, such as HUR; null guesses it from <see cref="Unit"/>.</summary>
+        public string? UnitCode { get; set; }
+
+        /// <summary>The same checks as the fluent <see cref="LineItemDescriptor"/>.</summary>
+        internal LineItemDescriptor ToDescriptor()
+        {
+            var d = new LineItemDescriptor().Description(Description ?? throw new InvalidOperationException("A line item needs a description."))
+                .Quantity(Quantity, Unit).UnitPrice(UnitPrice).Discount(Discount);
+            if (Detail != null)
+            {
+                d.Detail(Detail);
+            }
+
+            if (TaxRate is decimal rate)
+            {
+                d.TaxRate(rate);
+            }
+
+            if (UnitCode != null)
+            {
+                d.UnitCode(UnitCode);
+            }
+
+            return d;
+        }
+    }
+
     /// <summary>A calculated line: its net amount and tax rate.</summary>
     public sealed class LineTotal
     {

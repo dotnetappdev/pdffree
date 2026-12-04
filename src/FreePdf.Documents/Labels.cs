@@ -14,6 +14,7 @@ namespace FreePdf.Documents
         public static DocumentLabels German => new DocumentLabels
         {
             Invoice = "Rechnung", Quote = "Angebot", CreditNote = "Gutschrift", Receipt = "Quittung",
+            PurchaseOrder = "Bestellung", Supplier = "Lieferant", DeliverTo = "Lieferadresse", DeliverBy = "Liefertermin",
             Number = "Nummer", Date = "Datum", DueDate = "Fällig am", ValidUntil = "Gültig bis", Reference = "Referenz",
             OriginalInvoice = "Ursprüngliche Rechnung", PaidOn = "Bezahlt am", PaymentMethod = "Zahlungsart",
             From = "Von", BillTo = "Rechnung an", ShipTo = "Lieferadresse",
@@ -27,6 +28,7 @@ namespace FreePdf.Documents
         public static DocumentLabels French => new DocumentLabels
         {
             Invoice = "Facture", Quote = "Devis", CreditNote = "Avoir", Receipt = "Reçu",
+            PurchaseOrder = "Bon de commande", Supplier = "Fournisseur", DeliverTo = "Livrer à", DeliverBy = "Livraison avant le",
             Number = "Numéro", Date = "Date", DueDate = "Échéance", ValidUntil = "Valable jusqu'au", Reference = "Référence",
             OriginalInvoice = "Facture d'origine", PaidOn = "Payé le", PaymentMethod = "Mode de paiement",
             From = "De", BillTo = "Facturé à", ShipTo = "Adresse de livraison",
@@ -40,6 +42,7 @@ namespace FreePdf.Documents
         public static DocumentLabels Spanish => new DocumentLabels
         {
             Invoice = "Factura", Quote = "Presupuesto", CreditNote = "Nota de crédito", Receipt = "Recibo",
+            PurchaseOrder = "Orden de compra", Supplier = "Proveedor", DeliverTo = "Entregar en", DeliverBy = "Entregar antes del",
             Number = "Número", Date = "Fecha", DueDate = "Vencimiento", ValidUntil = "Válido hasta", Reference = "Referencia",
             OriginalInvoice = "Factura original", PaidOn = "Pagado el", PaymentMethod = "Forma de pago",
             From = "De", BillTo = "Facturar a", ShipTo = "Dirección de envío",
@@ -54,6 +57,10 @@ namespace FreePdf.Documents
         public string Quote { get; set; } = "Quote";
         public string CreditNote { get; set; } = "Credit note";
         public string Receipt { get; set; } = "Receipt";
+        public string PurchaseOrder { get; set; } = "Purchase order";
+        public string Supplier { get; set; } = "Supplier";
+        public string DeliverTo { get; set; } = "Deliver to";
+        public string DeliverBy { get; set; } = "Deliver by";
         public string Number { get; set; } = "Number";
         public string Date { get; set; } = "Date";
         public string DueDate { get; set; } = "Due date";

@@ -1,18 +1,21 @@
 @page "/quotes-receipts"
 
-<PageHeader Title="Quotes, receipts and credit notes">
-    <code>Quote</code>, <code>Receipt</code> and <code>CreditNote</code> share the invoice's fluent API.
-    A quote has a validity date, a receipt counts the total as paid, and a credit note refers to the
-    invoice it corrects.
+<PageHeader Title="Quotes, receipts, credit notes and purchase orders">
+    <code>Quote</code>, <code>Receipt</code>, <code>CreditNote</code> and <code>PurchaseOrder</code> share the
+    invoice's fluent API. A quote has a validity date, a receipt counts the total as paid, a credit note refers to the
+    invoice it corrects, and a purchase order goes to a supplier with a delivery address and date. Each is built
+    from a list of lines in one <code>Items(...)</code> call: a <code>List&lt;LineItem&gt;</code>, or your own rows
+    turned into line items.
 </PageHeader>
 
-<DemoFrame Generate="() => CommercialSample.Build(_options)" SourceFile="CommercialSample.cs" Member="@(_options.Kind switch { "Receipt" => "ReceiptDocument", "Credit note" => "CreditNoteDocument", _ => "QuoteDocument" })" FileName="document.pdf">
+<DemoFrame Generate="() => CommercialSample.Build(_options)" SourceFile="CommercialSample.cs" Member="@(_options.Kind switch { "Receipt" => "ReceiptDocument", "Credit note" => "CreditNoteDocument", "Purchase order" => "PurchaseOrderDocument", _ => "QuoteDocument" })" FileName="document.pdf">
     <Options>
         <Field Label="Document">
             <select @bind="_options.Kind">
                 <option>Quote</option>
                 <option>Receipt</option>
                 <option>Credit note</option>
+                <option>Purchase order</option>
             </select>
         </Field>
         <Field Label="Accent colour"><input type="color" @bind="_options.Accent" /></Field>

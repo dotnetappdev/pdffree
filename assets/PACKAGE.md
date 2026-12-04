@@ -30,7 +30,7 @@ byte[] pdf = Invoice.Create("INV-0042")
 | `FreePdf.Parsing` | The PDF reader (fully managed) |
 | `FreePdf.Skia` | The renderer, built on SkiaSharp |
 | `FreePdf.Layout` | Fluent layout API for creating PDFs, with shapes and charts on a canvas |
-| `FreePdf.Documents` | Invoices, e-invoices, quotes, receipts, credit notes and letters |
+| `FreePdf.Documents` | Invoices, e-invoices, quotes, receipts, credit notes, purchase orders and letters |
 | `FreePdf.AspNetCore` | ASP.NET Core integration |
 | `FreePdf.Blazor` | `<PdfViewer>` component |
 

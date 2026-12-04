@@ -12,19 +12,13 @@ public sealed class InvoiceOptions
     public decimal Discount { get; set; }
     public bool PaymentQr { get; set; }
     public byte[]? Logo { get; set; }
-    public List<InvoiceLine> Lines { get; } = new()
+    // The lines you edit on the page: a plain list of FreePdf's LineItem, passed to the invoice in one call.
+    public List<LineItem> Lines { get; } = new()
     {
-        new("Website redesign", "Design and build, 6 pages", 1, "", 4500m),
-        new("Hosting", "January to December", 12, "months", 25m),
-        new("Support", "Priority support", 10.5m, "hrs", 80m),
+        new("Website redesign", 1, 4500m) { Detail = "Design and build, 6 pages" },
+        new("Hosting", 12, 25m) { Detail = "January to December", Unit = "months" },
+        new("Support", 10.5m, 80m) { Detail = "Priority support", Unit = "hrs" },
     };
-}
-
-public sealed record InvoiceLine(string Description, string Detail, decimal Quantity, string Unit, decimal UnitPrice)
-{
-    public string Description { get; set; } = Description;
-    public decimal Quantity { get; set; } = Quantity;
-    public decimal UnitPrice { get; set; } = UnitPrice;
 }
 
 public static class InvoiceSample
@@ -46,16 +40,8 @@ public static class InvoiceSample
             .Labels(DocumentLabels.English)
             .Currency(o.Currency, CultureInfo.GetCultureInfo(o.Language))
             .TaxRate(o.TaxRate)
+            .Items(o.Lines) // every line in the list, in order
             .Theme(t => t.Accent(o.Accent));
-
-        foreach (var line in o.Lines)
-        {
-            invoice.Item(i => i
-                .Description(line.Description)
-                .Detail(line.Detail)
-                .Quantity(line.Quantity, line.Unit)
-                .UnitPrice(line.UnitPrice));
-        }
 
         if (o.Discount > 0)
         {

@@ -214,9 +214,47 @@ namespace FreePdf.Documents
             return This;
         }
 
-        /// <summary>Adds a line for each element of a collection, such as the lines of an order.</summary>
+        /// <summary>Adds every line in a list, in order.</summary>
+        /// <example><c>invoice.Items(order.Lines)</c>, where <c>Lines</c> is a <c>List&lt;LineItem&gt;</c>.</example>
+        public TSelf Items(IEnumerable<LineItem> items)
+        {
+            foreach (var item in items ?? throw new ArgumentNullException(nameof(items)))
+            {
+                _items.Add((item ?? throw new ArgumentException("The list contains a null line.", nameof(items))).ToDescriptor());
+            }
+
+            return This;
+        }
+
+        /// <summary>Adds the lines given, in order.</summary>
+        public TSelf Items(params LineItem[] items) => Items((IEnumerable<LineItem>)items);
+
+        /// <summary>Adds a line for each element of your own collection, turned into a <see cref="LineItem"/>.</summary>
+        /// <example><c>invoice.Items(cart, c =&gt; new LineItem(c.Name, c.Quantity, c.Price) { Detail = c.Sku })</c></example>
+        public TSelf Items<T>(IEnumerable<T> source, Func<T, LineItem> select)
+        {
+            if (select is null)
+            {
+                throw new ArgumentNullException(nameof(select));
+            }
+
+            foreach (var element in source ?? throw new ArgumentNullException(nameof(source)))
+            {
+                _items.Add((select(element) ?? throw new InvalidOperationException("The selector returned null.")).ToDescriptor());
+            }
+
+            return This;
+        }
+
+        /// <summary>Adds a line for each element of your own collection, described with the fluent line builder.</summary>
+        /// <example><c>invoice.Items(cart, (c, line) =&gt; line.Description(c.Name).Quantity(c.Quantity).UnitPrice(c.Price))</c></example>
         public TSelf Items<T>(IEnumerable<T> source, Action<T, LineItemDescriptor> map)
         {
+            if (map is null)
+            {
+                throw new ArgumentNullException(nameof(map));
+            }
+
             foreach (var element in source ?? throw new ArgumentNullException(nameof(source)))
             {
                 var descriptor = new LineItemDescriptor();
@@ -514,6 +552,12 @@ namespace FreePdf.Documents
         /// <summary>Whether to show the paid amount and balance due under the total.</summary>
         protected virtual bool ShowsBalance => true;
 
+        /// <summary>The captions over the three address boxes: issuer, recipient and delivery address.</summary>
+        protected virtual (string Issuer, string Recipient, string Delivery) PartyCaptions(DocumentLabels labels) =>
+            (labels.From, labels.BillTo, labels.ShipTo);
+
+        internal (string Issuer, string Recipient, string Delivery) Captions => PartyCaptions(Words);
+
         internal bool ShowBalance => ShowsBalance;
 
         internal string TitleText => TitleOverride ?? DefaultTitle(Words);
@@ -753,6 +797,70 @@ namespace FreePdf.Documents
             if (_method != null)
             {
                 yield return (labels.PaymentMethod, null, _method);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A purchase order: what you are ordering from a supplier, at what price, and where and when to deliver it.
+    /// You are the issuer, so the top of the page and the first address box show <see cref="From"/>, the second box
+    /// the <see cref="Supplier"/>, and the third the delivery address. No balance is shown: nothing is paid yet.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// PurchaseOrder.Create("PO-2026-0318")
+    ///     .From(f => f.Name("Contoso Ltd").Address("1 High Street", "Leeds LS1 4AP"))
+    ///     .Supplier(s => s.Name("Fabrikam Office Supplies").Address("Unit 4, Mill Lane", "Bradford BD1 2QQ"))
+    ///     .DeliverTo(d => d.Name("Contoso warehouse").Address("Gate B, Ring Road", "Leeds LS12 6EP"))
+    ///     .DeliverBy(new DateTime(2026, 12, 18))
+    ///     .Items(order.Lines)
+    ///     .GeneratePdf();
+    /// </code>
+    /// </example>
+    public sealed class PurchaseOrder : CommercialDocument<PurchaseOrder>
+    {
+        private DateTime? _deliverBy;
+
+        private PurchaseOrder(string number)
+            : base(number)
+        {
+        }
+
+        /// <summary>Starts a purchase order.</summary>
+        public static PurchaseOrder Create(string number) => new PurchaseOrder(number);
+
+        /// <summary>You, the business placing the order (the same as <c>Seller</c> on other documents: the issuer).</summary>
+        public PurchaseOrder From(Action<PartyDescriptor> issuer) => Seller(issuer);
+
+        /// <summary>The supplier the order is placed with (the same as <c>Buyer</c> on other documents: the recipient).</summary>
+        public PurchaseOrder Supplier(Action<PartyDescriptor> supplier) => Buyer(supplier);
+
+        /// <summary>Where the goods should be delivered, if not to the address in <see cref="From"/>.</summary>
+        public PurchaseOrder DeliverTo(Action<PartyDescriptor> address) => ShipTo(address);
+
+        /// <summary>The date the goods are needed by.</summary>
+        public PurchaseOrder DeliverBy(DateTime date)
+        {
+            _deliverBy = date;
+            return this;
+        }
+
+        /// <inheritdoc />
+        protected override bool ShowsBalance => false;
+
+        /// <inheritdoc />
+        protected override string DefaultTitle(DocumentLabels labels) => labels.PurchaseOrder;
+
+        /// <inheritdoc />
+        protected override (string Issuer, string Recipient, string Delivery) PartyCaptions(DocumentLabels labels) =>
+            (labels.From, labels.Supplier, labels.DeliverTo);
+
+        /// <inheritdoc />
+        protected override IEnumerable<(string Label, DateTime? Date, string? Text)> KindMeta(DocumentLabels labels)
+        {
+            if (_deliverBy != null)
+            {
+                yield return (labels.DeliverBy, _deliverBy, null);
             }
         }
     }
