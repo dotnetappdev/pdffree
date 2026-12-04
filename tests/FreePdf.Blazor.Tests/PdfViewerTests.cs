@@ -1,145 +1,152 @@
 using System;
-using Bunit;
-using FluentAssertions;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using FreePdf.Blazor;
 using FreePdf.Tests;
-using Xunit;
+using Microsoft.AspNetCore.Components;
+using NUnit.Framework;
 
 namespace FreePdf.Blazor.Tests
 {
-    public class PdfViewerTests : TestContext
+    [TestFixture]
+    public class PdfViewerTests
     {
-        public PdfViewerTests()
+        private static Task<TestRenderer<PdfViewer>> RenderAsync(IDictionary<string, object?>? parameters = null) =>
+            TestRenderer<PdfViewer>.RenderAsync(services => services.AddFreePdfBlazor(), parameters);
+
+        private static string ImageSrc(TestRenderer<PdfViewer> cut) => cut.Root.Find("img", "freepdf-page").Attribute("src")!;
+
+        private static string PageInfo(TestRenderer<PdfViewer> cut) => cut.Root.Find("span", "freepdf-pageinfo").TextContent;
+
+        [Test]
+        public async Task RendersFirstPageAsPngDataUri()
         {
-            Services.AddFreePdfBlazor();
+            var cut = await RenderAsync(new Dictionary<string, object?> { ["Data"] = TestPdf.ThreePages() });
+
+            var img = cut.Root.Find("img", "freepdf-page");
+            Assert.That(img.Attribute("src"), Does.StartWith("data:image/png;base64,"));
+            Assert.That(img.Attribute("alt"), Is.EqualTo("Page 1"));
+            Assert.That(PageInfo(cut), Is.EqualTo("Page 1 of 3"));
         }
 
-        [Fact]
-        public void RendersFirstPageAsPngDataUri()
-        {
-            var cut = RenderComponent<PdfViewer>(p => p.Add(x => x.Data, TestPdf.ThreePages()));
-            WaitForImage(cut);
-
-            var img = cut.Find("img.freepdf-page");
-            img.GetAttribute("src").Should().StartWith("data:image/png;base64,");
-            img.GetAttribute("alt").Should().Be("Page 1");
-            cut.Find(".freepdf-pageinfo").TextContent.Should().Be("Page 1 of 3");
-        }
-
-        [Fact]
-        public void RaisesOnLoadedWithPageCount()
+        [Test]
+        public async Task RaisesOnLoadedWithPageCount()
         {
             var loaded = -1;
-            RenderComponent<PdfViewer>(p => p
-                .Add(x => x.Data, TestPdf.ThreePages())
-                .Add(x => x.OnLoaded, n => loaded = n));
-            loaded.Should().Be(3);
+            await RenderAsync(new Dictionary<string, object?>
+            {
+                ["Data"] = TestPdf.ThreePages(),
+                ["OnLoaded"] = EventCallback.Factory.Create<int>(this, n => loaded = n),
+            });
+
+            Assert.That(loaded, Is.EqualTo(3));
         }
 
-        [Fact]
-        public void NextAndPrevious_ChangePage_AndRaisePageIndexChanged()
+        [Test]
+        public async Task NextAndPrevious_ChangePage_AndRaisePageIndexChanged()
         {
             var reported = -1;
-            var cut = RenderComponent<PdfViewer>(p => p
-                .Add(x => x.Data, TestPdf.ThreePages())
-                .Add(x => x.PageIndexChanged, i => reported = i));
+            var cut = await RenderAsync(new Dictionary<string, object?>
+            {
+                ["Data"] = TestPdf.ThreePages(),
+                ["PageIndexChanged"] = EventCallback.Factory.Create<int>(this, i => reported = i),
+            });
 
-            var firstSrc = WaitForImage(cut);
-            cut.Find("button.freepdf-prev").HasAttribute("disabled").Should().BeTrue();
+            var firstSrc = ImageSrc(cut);
+            Assert.That(cut.Root.Find("button", "freepdf-prev").HasAttribute("disabled"), Is.True);
 
-            cut.Find("button.freepdf-next").Click();
-            cut.WaitForAssertion(() => reported.Should().Be(1));
-            cut.Find(".freepdf-pageinfo").TextContent.Should().Be("Page 2 of 3");
-            cut.Find("img.freepdf-page").GetAttribute("src").Should().NotBe(firstSrc);
+            await cut.ClickAsync(cut.Root.Find("button", "freepdf-next"));
+            Assert.That(reported, Is.EqualTo(1));
+            Assert.That(PageInfo(cut), Is.EqualTo("Page 2 of 3"));
+            Assert.That(ImageSrc(cut), Is.Not.EqualTo(firstSrc));
 
-            cut.Find("button.freepdf-next").Click();
-            cut.WaitForAssertion(() => cut.Find("button.freepdf-next").HasAttribute("disabled").Should().BeTrue());
+            await cut.ClickAsync(cut.Root.Find("button", "freepdf-next"));
+            Assert.That(cut.Root.Find("button", "freepdf-next").HasAttribute("disabled"), Is.True);
 
-            cut.Find("button.freepdf-prev").Click();
-            cut.WaitForAssertion(() => reported.Should().Be(1));
-            cut.Find(".freepdf-pageinfo").TextContent.Should().Be("Page 2 of 3");
+            await cut.ClickAsync(cut.Root.Find("button", "freepdf-prev"));
+            Assert.That(reported, Is.EqualTo(1));
+            Assert.That(PageInfo(cut), Is.EqualTo("Page 2 of 3"));
         }
 
-        [Fact]
-        public void PageIndexParameter_IsClampedToDocument()
+        [Test]
+        public async Task PageIndexParameter_IsClampedToDocument()
         {
-            var cut = RenderComponent<PdfViewer>(p => p
-                .Add(x => x.Data, TestPdf.ThreePages())
-                .Add(x => x.PageIndex, 99));
-            cut.Find(".freepdf-pageinfo").TextContent.Should().Be("Page 3 of 3");
+            var cut = await RenderAsync(new Dictionary<string, object?> { ["Data"] = TestPdf.ThreePages(), ["PageIndex"] = 99 });
+
+            Assert.That(PageInfo(cut), Is.EqualTo("Page 3 of 3"));
         }
 
-        [Fact]
-        public void Zoom_ChangesRenderedImage()
+        [Test]
+        public async Task Zoom_ChangesRenderedImage()
         {
             double? zoom = null;
-            var cut = RenderComponent<PdfViewer>(p => p
-                .Add(x => x.Data, TestPdf.HelloWorld())
-                .Add(x => x.ZoomChanged, z => zoom = z));
-            var before = WaitForImage(cut);
+            var cut = await RenderAsync(new Dictionary<string, object?>
+            {
+                ["Data"] = TestPdf.HelloWorld(),
+                ["ZoomChanged"] = EventCallback.Factory.Create<double>(this, z => zoom = z),
+            });
+            var before = ImageSrc(cut);
 
-            cut.Find("button.freepdf-zoomin").Click();
+            await cut.ClickAsync(cut.Root.Find("button", "freepdf-zoomin"));
 
-            cut.WaitForAssertion(() => zoom.Should().BeApproximately(1.25, 0.0001));
-            cut.Find(".freepdf-zoom").TextContent.Should().Be("125%");
-            cut.Find("img.freepdf-page").GetAttribute("src")!.Length.Should().BeGreaterThan(before.Length);
+            Assert.That(zoom, Is.EqualTo(1.25).Within(0.0001));
+            Assert.That(cut.Root.Find("span", "freepdf-zoom").TextContent, Is.EqualTo("125%"));
+            Assert.That(ImageSrc(cut).Length, Is.GreaterThan(before.Length));
         }
 
-        [Fact]
-        public void HidesToolbar_WhenAsked()
+        [Test]
+        public async Task HidesToolbar_WhenAsked()
         {
-            var cut = RenderComponent<PdfViewer>(p => p
-                .Add(x => x.Data, TestPdf.HelloWorld())
-                .Add(x => x.ShowToolbar, false));
-            WaitForImage(cut);
-            cut.FindAll(".freepdf-toolbar").Should().BeEmpty();
-            cut.FindAll("img.freepdf-page").Should().HaveCount(1);
+            var cut = await RenderAsync(new Dictionary<string, object?> { ["Data"] = TestPdf.HelloWorld(), ["ShowToolbar"] = false });
+
+            Assert.That(cut.Root.FindAll(null, "freepdf-toolbar"), Is.Empty);
+            Assert.That(cut.Root.FindAll("img", "freepdf-page"), Has.Count.EqualTo(1));
         }
 
-        [Fact]
-        public void InvalidPdf_ShowsError_AndRaisesOnError()
+        [Test]
+        public async Task InvalidPdf_ShowsError_AndRaisesOnError()
         {
             Exception? error = null;
-            var cut = RenderComponent<PdfViewer>(p => p
-                .Add(x => x.Data, new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 })
-                .Add(x => x.OnError, e => error = e));
+            var cut = await RenderAsync(new Dictionary<string, object?>
+            {
+                ["Data"] = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 },
+                ["OnError"] = EventCallback.Factory.Create<Exception>(this, e => error = e),
+            });
 
-            error.Should().BeOfType<PdfFormatException>();
-            cut.Find(".freepdf-error").TextContent.Should().NotBeEmpty();
-            cut.FindAll("img").Should().BeEmpty();
+            Assert.That(error, Is.InstanceOf<PdfFormatException>());
+            Assert.That(cut.Root.Find("div", "freepdf-error").TextContent, Is.Not.Empty);
+            Assert.That(cut.Root.FindAll("img"), Is.Empty);
         }
 
-        [Fact]
-        public void ShowsLoadingPlaceholder_NotAnEmptyImg_BeforeFirstRender()
+        [Test]
+        public async Task ShowsLoadingPlaceholder_NotAnEmptyImg_BeforeFirstRender()
         {
-            var cut = RenderComponent<PdfViewer>(p => p.Add(x => x.Data, TestPdf.ThreePages()));
-            cut.FindAll("img:not([src])").Should().BeEmpty();
-            WaitForImage(cut);
-            cut.FindAll(".freepdf-loading").Should().BeEmpty();
+            var cut = await RenderAsync(new Dictionary<string, object?> { ["Data"] = TestPdf.ThreePages() });
+
+            // No render, including the ones while the page was still being drawn, had an <img> without a src.
+            Assert.That(cut.History.SelectMany(markup => markup.FindAll("img")).Where(img => !img.HasAttribute("src")), Is.Empty);
+            Assert.That(cut.Root.FindAll(null, "freepdf-loading"), Is.Empty);
         }
 
-        [Fact]
-        public void NoData_RendersEmptyViewer()
+        [Test]
+        public async Task NoData_RendersEmptyViewer()
         {
-            var cut = RenderComponent<PdfViewer>();
-            cut.FindAll("img").Should().BeEmpty();
-            cut.Instance.PageCount.Should().Be(0);
+            var cut = await RenderAsync();
+
+            Assert.That(cut.Root.FindAll("img"), Is.Empty);
+            Assert.That(cut.Instance.PageCount, Is.EqualTo(0));
         }
 
-        [Fact]
-        public void ChangingData_LoadsNewDocument()
+        [Test]
+        public async Task ChangingData_LoadsNewDocument()
         {
-            var cut = RenderComponent<PdfViewer>(p => p.Add(x => x.Data, TestPdf.ThreePages()));
-            cut.SetParametersAndRender(p => p.Add(x => x.Data, TestPdf.HelloWorld()));
-            cut.Instance.PageCount.Should().Be(1);
-            cut.Find(".freepdf-pageinfo").TextContent.Should().Be("Page 1 of 1");
-        }
+            var cut = await RenderAsync(new Dictionary<string, object?> { ["Data"] = TestPdf.ThreePages() });
 
-        /// <summary>Pages render off the UI thread, so wait for the image before asserting on it.</summary>
-        private static string WaitForImage(IRenderedComponent<PdfViewer> cut)
-        {
-            cut.WaitForAssertion(() => cut.Find("img.freepdf-page").GetAttribute("src").Should().StartWith("data:image/png;base64,"), TimeSpan.FromSeconds(10));
-            return cut.Find("img.freepdf-page").GetAttribute("src")!;
+            await cut.SetParametersAsync(new Dictionary<string, object?> { ["Data"] = TestPdf.HelloWorld() });
+
+            Assert.That(cut.Instance.PageCount, Is.EqualTo(1));
+            Assert.That(PageInfo(cut), Is.EqualTo("Page 1 of 1"));
         }
     }
 }

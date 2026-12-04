@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!--
+    NUnit tests for the Blazor components. Components are rendered by TestRenderer (in this folder), which is built
+    on ASP.NET Core's own Microsoft.AspNetCore.Components.RenderTree.Renderer, so no third-party Blazor test library
+    is needed.
+  -->
   <PropertyGroup>
     <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
   </PropertyGroup>
@@ -6,16 +11,10 @@
     <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <!-- AngleSharp comes in through bunit, for test-time HTML parsing only; it is not in any FreePdf package.
-         Its patched versions break bunit 1.x, so the advisory is accepted for this test project. -->
-    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-pgww-w46g-26qg" />
-  </ItemGroup>
-  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio" />
-    <PackageReference Include="FluentAssertions" />
-    <PackageReference Include="bunit" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\FreePdf.Blazor\FreePdf.Blazor.csproj" />
