@@ -186,7 +186,7 @@ namespace FreePdf.Documents
                     c.Item().Text(lineText);
                 }
 
-                foreach (var (label, value) in party.Details)
+                foreach (var (label, value, _) in party.Details)
                 {
                     c.Item().Text(t =>
                     {

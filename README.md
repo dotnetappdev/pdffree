@@ -11,6 +11,14 @@ Open, view, convert **and create** PDFs from **.NET Framework 4.6.2+**, **.NET 8
 
 > Status: **0.1.0, pre-release.** The API may still change before 1.0 (see [VERSIONING.md](VERSIONING.md)).
 
+## Install
+
+```bash
+dotnet add package FreePdf --prerelease
+```
+
+`FreePdf` brings in everything. Reference a single package below if you only need part of it, such as `FreePdf.Documents` for invoices and letters. Releases are published from version tags (see [VERSIONING.md](VERSIONING.md#releasing-to-nuget)).
+
 ## Packages
 
 | Package | Targets | What it is |
@@ -195,6 +203,38 @@ The XML passes the official Factur-X 1.09 XSDs and the EN 16931 schematron with 
 
 ![The e-invoice sample](docs/images/demo-e-invoice.png)
 
+### Official and government letters
+
+`Letter` has the building blocks that bills, notices and decision letters need:
+
+```csharp
+Letter.Create()
+    .From(s => s.Name("Kingsbridge Borough Council").Address("Civic Centre", "Kingsbridge KB1 2AA").Phone("0300 123 4567"))
+    .To(r => r.Name("Ms Dana Whitfield").Address("17 Orchard Lane", "Kingsbridge KB4 7QT"))
+    .Reference("Account number", "40091827")
+    .Subject("Council Tax bill for 2027/28")
+    .Marking("OFFICIAL")                                                   // top and bottom of every page
+    .Summary(s => s.Title("Your Council Tax").Row("Band D charge", "£2,148.60")
+        .Row("Single person discount", "−£537.15").Total("To pay", "£1,611.45"))
+    .Heading("Help with paying")
+    .Bullets("Council Tax Support for people on a low income", "Discounts for students and carers")
+    .Callout("Has anything changed?", "Tell us within 21 days if you move.")
+    .PaymentSlip(p => p.Title("Payment slip").Line("Account number", "40091827")
+        .Amount("Amount", "£161.25").Barcode("40091827").QrCode("https://pay.example/40091827", "Pay online"))
+    .GeneratePdf();
+```
+
+- **`Summary`** is a shaded panel of figures with a bold total.
+- **`Callout`** is a boxed notice for deadlines and appeal rights, with an optional edge colour.
+- **`Heading`** keeps itself on the same page as the text that follows it.
+- **`Marking`** prints a protective marking such as OFFICIAL-SENSITIVE.
+- **`PaymentSlip`** adds a tear-off slip under a dashed cut line. It can hold a Code 128 barcode, a QR code (for example `PaymentQr.Epc(...)` for a SEPA transfer) and instructions.
+- **DIN 5008 letters** label the sender's phone, email and website in the information block, in the letter's language.
+
+The demo has four examples: a council tax bill, a US tax notice on Letter paper, a benefit decision and a German *Gebührenbescheid*.
+
+![Government letters in the demo](docs/images/demo-government.png)
+
 ## What the engine supports
 
 | Area | Supported |
@@ -268,6 +308,7 @@ To serve a generated PDF from ASP.NET Core, return `Results.File(pdf, "applicati
 
 The examples:
 - business documents: invoices, e-invoices (with the embedded `factur-x.xml`), quotes, receipts, credit notes and DIN 5008 letters;
+- government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a German fee notice with a SEPA QR code;
 - layout: text and fonts, tables and pagination, rows, columns and images, and QR codes and barcodes;
 - a PDF viewer that opens any file and shows its pages, text, metadata and attachments.
 

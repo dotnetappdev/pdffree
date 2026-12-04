@@ -28,9 +28,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   - EPC payment QR codes (`SepaQrCode`, `PaymentQr.Epc`, `PaymentQr.IsValidIban`) and `PaymentQrCode`.
   - `PaymentAccount`, `TaxExemption` and `DeliveryDate`.
   - `PartyDescriptor.PostalAddress` and `LineItemDescriptor.UnitCode`.
+- `FreePdf.Documents`: building blocks for official letters on `Letter`: `Heading`, `Bullets`, `Summary`, `Callout`, `Marking` (protective marking on every page) and `PaymentSlip` (tear-off slip with a barcode or QR code). New labels: `DetachAndReturn`, `Phone`, `Email`, `Website`.
+- `FreePdf.Layout`: `LineDescriptor.Dashed()`.
+- Packaging: package icon, tags, a short package readme, symbol packages (`.snupkg`) and Source Link. A release workflow publishes to nuget.org from `v*` tags.
 - Demo site (`samples/FreePdf.Demo`): live examples in Blazor WebAssembly on .NET 10, with previews drawn by FreePdf's renderer, plus a GitHub Pages workflow.
 
 ### Changed
+- `FreePdf.Documents`: DIN 5008 letters label the sender's phone, email and website in the information block.
 - `FreePdf.Documents`: the document discount is split across tax rates so the parts add up to it exactly.
 - `FreePdf.Documents`: dates now use the culture's long date without the weekday, such as "4. Dezember 2026" or "December 4, 2026".
 - `FreePdf.Layout`: characters missing from a font are drawn as a replacement mark instead of the `.notdef` glyph, and dropped if they are invisible format characters. The text layer keeps them.

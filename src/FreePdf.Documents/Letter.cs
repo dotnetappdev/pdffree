@@ -68,6 +68,9 @@ namespace FreePdf.Documents
         private DocumentLabels _labels = DocumentLabels.English;
         private CultureInfo _culture = CultureInfo.CurrentCulture;
         private string? _dateFormat;
+        private string? _marking;
+        private PdfColor? _markingColor;
+        private PaymentSlipDescriptor? _slip;
 
         private Letter()
         {
@@ -129,6 +132,131 @@ namespace FreePdf.Documents
         public Letter Body(Action<IContainer> content)
         {
             _body.Add(content ?? throw new ArgumentNullException(nameof(content)));
+            return this;
+        }
+
+        /// <summary>A heading inside the body, such as "What happens next". It stays on the same page as the text after it.</summary>
+        public Letter Heading(string text)
+        {
+            if (text == null)
+            {
+                throw new ArgumentNullException(nameof(text));
+            }
+
+            _body.Add(c => c.PaddingTop(_theme.Size * 0.3).EnsureSpace(_theme.Size * 6).Text(text).Bold().FontSize(_theme.Size * 1.15).FontColor(_theme.AccentColor));
+            return this;
+        }
+
+        /// <summary>A bulleted list.</summary>
+        public Letter Bullets(params string[] items)
+        {
+            if (items == null)
+            {
+                throw new ArgumentNullException(nameof(items));
+            }
+
+            var copy = (string[])items.Clone();
+            _body.Add(c => c.Column(list =>
+            {
+                list.Spacing(_theme.Size * 0.3);
+                foreach (var item in copy)
+                {
+                    list.Item().Row(r =>
+                    {
+                        r.ConstantItem(_theme.Size * 1.4).PaddingLeft(_theme.Size * 0.3).Text("•");
+                        r.RelativeItem().Text(item);
+                    });
+                }
+            }));
+            return this;
+        }
+
+        /// <summary>A shaded panel of key facts, such as the charges on a bill or the details of a decision.</summary>
+        /// <example>
+        /// <code>
+        /// letter.Summary(s => s.Title("Your bill").Row("Annual charge", "£2,148.60").Row("Discount", "−£537.15").Total("To pay", "£1,611.45"));
+        /// </code>
+        /// </example>
+        public Letter Summary(Action<SummaryDescriptor> summary)
+        {
+            var d = new SummaryDescriptor();
+            (summary ?? throw new ArgumentNullException(nameof(summary)))(d);
+            _body.Add(c => c.KeepTogether().Background(_theme.StripeColor).Border(0.5, _theme.LineColor).Padding(_theme.Size).Column(col =>
+            {
+                col.Spacing(_theme.Size * 0.35);
+                if (d.TitleValue != null)
+                {
+                    col.Item().PaddingBottom(_theme.Size * 0.2).Text(d.TitleValue).Bold().FontColor(_theme.AccentColor);
+                }
+
+                foreach (var (label, value, total) in d.Rows)
+                {
+                    var item = total ? col.Item().BorderTop(0.75, CommercialRenderer.Hex(_theme.AccentColor)).PaddingTop(_theme.Size * 0.4) : col.Item();
+                    item.Row(r =>
+                    {
+                        var left = r.RelativeItem().Text(label);
+                        var right = r.AutoItem().Text(value).AlignRight();
+                        if (total)
+                        {
+                            left.Bold();
+                            right.Bold();
+                        }
+                    });
+                }
+            }));
+            return this;
+        }
+
+        /// <summary>
+        /// A boxed notice with a coloured edge, for something the reader must not miss, such as a deadline or their right to appeal.
+        /// </summary>
+        /// <param name="title">The bold first line.</param>
+        /// <param name="text">The notice text.</param>
+        /// <param name="color">The edge colour as hex (default: the theme's accent colour).</param>
+        public Letter Callout(string title, string text, string? color = null)
+        {
+            if (title == null)
+            {
+                throw new ArgumentNullException(nameof(title));
+            }
+
+            var edge = color != null ? PdfColor.FromHex(color) : (PdfColor?)null;
+            _body.Add(c => c.KeepTogether().BorderLeft(3, CommercialRenderer.Hex(edge ?? _theme.AccentColor)).Background(_theme.StripeColor)
+                .PaddingVertical(_theme.Size * 0.8).PaddingHorizontal(_theme.Size * 1.1).Column(col =>
+                {
+                    col.Spacing(_theme.Size * 0.3);
+                    col.Item().Text(title).Bold();
+                    if (!string.IsNullOrEmpty(text))
+                    {
+                        col.Item().Text(text);
+                    }
+                }));
+            return this;
+        }
+
+        /// <summary>
+        /// A protective marking, such as "OFFICIAL" or "OFFICIAL-SENSITIVE", printed centred at the top and bottom of every page.
+        /// </summary>
+        /// <param name="text">The marking.</param>
+        /// <param name="color">Its colour as hex (default black).</param>
+        public Letter Marking(string text, string? color = null)
+        {
+            _marking = string.IsNullOrWhiteSpace(text) ? throw new ArgumentException("The marking is empty.", nameof(text)) : text;
+            _markingColor = color != null ? PdfColor.FromHex(color) : (PdfColor?)null;
+            return this;
+        }
+
+        /// <summary>A tear-off payment slip after the signature, under a dashed cut line.</summary>
+        /// <example>
+        /// <code>
+        /// letter.PaymentSlip(p => p.Title("Payment slip").Line("Account", "40091827").Amount("Amount due", "£161.15").Barcode("40091827"));
+        /// </code>
+        /// </example>
+        public Letter PaymentSlip(Action<PaymentSlipDescriptor> slip)
+        {
+            var d = new PaymentSlipDescriptor();
+            (slip ?? throw new ArgumentNullException(nameof(slip)))(d);
+            _slip = d;
             return this;
         }
 
@@ -256,11 +384,15 @@ namespace FreePdf.Documents
                     if (din)
                     {
                         page.Size(PageSize.A4).MarginLeft(25 * Mm).MarginRight(20 * Mm).MarginTop(TopMargin).MarginBottom(20 * Mm);
-                        FoldMarks(page.Background(), formA);
                     }
                     else
                     {
                         page.Size(_theme.Page).Margin(_theme.MarginPoints);
+                    }
+
+                    if (din || _marking != null)
+                    {
+                        PageMarks(page.Background(), din ? PageSize.A4 : _theme.Page, din ? FoldMarkPositions(formA) : new List<(double, double)>());
                     }
 
                     page.Content().Column(col =>
@@ -335,6 +467,11 @@ namespace FreePdf.Documents
                             {
                                 body.Item().Text(_labels.CarbonCopy + ": " + string.Join(", ", _copies));
                             }
+
+                            if (_slip != null)
+                            {
+                                body.Item().PaddingTop(_theme.Size * 1.5).Compose(SlipContent);
+                            }
                         });
                     });
 
@@ -393,7 +530,7 @@ namespace FreePdf.Documents
                             c.Item().Text(line).FontColor(_theme.MutedColor).AlignRight();
                         }
 
-                        foreach (var (label, value) in _from.Details)
+                        foreach (var (label, value, _) in _from.Details)
                         {
                             c.Item().Text((label != null ? label + " " : string.Empty) + value).FontColor(_theme.MutedColor).AlignRight();
                         }
@@ -470,9 +607,9 @@ namespace FreePdf.Documents
 
                     if (_from != null)
                     {
-                        foreach (var (label, value) in _from.Details)
+                        foreach (var (label, value, kind) in _from.Details)
                         {
-                            InfoLine(info, label ?? string.Empty, value);
+                            InfoLine(info, label ?? KindLabel(kind), value);
                         }
                     }
 
@@ -484,27 +621,118 @@ namespace FreePdf.Documents
             col.Item().Height(8.46 * Mm);
         }
 
+        private string KindLabel(ContactKind kind) => kind switch
+        {
+            ContactKind.Phone => _labels.Phone,
+            ContactKind.Email => _labels.Email,
+            ContactKind.Website => _labels.Website,
+            _ => string.Empty,
+        };
+
         private void InfoLine(ColumnDescriptor info, string label, string value) => info.Item().Row(r =>
         {
             r.ConstantItem(26 * Mm).Text(label).FontSize(_theme.Size * 0.85).FontColor(_theme.MutedColor);
             r.RelativeItem().Text(value).FontSize(_theme.Size * 0.85);
         });
 
-        private static void FoldMarks(IContainer background, bool formA)
+        private static List<(double At, double Length)> FoldMarkPositions(bool formA) =>
+            new[] { ((formA ? 87 : 105) * Mm, 5.0), (148.5 * Mm, 8.0), ((formA ? 192 : 210) * Mm, 5.0) }.OrderBy(m => m.Item1).ToList();
+
+        // Draws, measured from the top of the page: the protective marking in the top and bottom margins,
+        // and the fold and punch marks at the left edge.
+        private void PageMarks(IContainer background, PageSize size, List<(double At, double Length)> marks)
         {
-            var first = (formA ? 87 : 105) * Mm;
-            var second = (formA ? 192 : 210) * Mm;
-            var punch = 148.5 * Mm;
-            var marks = new[] { (first, 5.0), (punch, 8.0), (second, 5.0) }.OrderBy(m => m.Item1).ToList();
-            background.PaddingLeft(3 * Mm).Column(c =>
+            var band = 10 * Mm;
+            var markingColor = _markingColor ?? PdfColor.Black;
+            background.Column(c =>
             {
                 var y = 0.0;
+                if (_marking != null)
+                {
+                    c.Item().Height(band).AlignMiddle().Text(_marking).Bold().FontSize(_theme.Size).FontColor(markingColor).AlignCenter();
+                    y = band;
+                }
+
                 foreach (var (at, length) in marks)
                 {
                     c.Item().Height(at - y);
-                    c.Item().Width(length * Mm).LineHorizontal(0.4).LineColor("#9CA3AF");
+                    c.Item().PaddingLeft(3 * Mm).Width(length * Mm).LineHorizontal(0.4).LineColor("#9CA3AF");
                     y = at + 0.4;
                 }
+
+                if (_marking != null)
+                {
+                    c.Item().Height(size.Height - band - y);
+                    c.Item().Height(band).AlignMiddle().Text(_marking).Bold().FontSize(_theme.Size).FontColor(markingColor).AlignCenter();
+                }
+            });
+        }
+
+        private void SlipContent(IContainer container)
+        {
+            var slip = _slip!;
+            var small = _theme.Size * 0.8;
+            container.KeepTogether().Column(col =>
+            {
+                col.Item().Row(r =>
+                {
+                    r.RelativeItem().AlignMiddle().LineHorizontal(0.6).LineColor(_theme.MutedColor).Dashed();
+                    r.AutoItem().PaddingHorizontal(6).Text(slip.CutLineText ?? _labels.DetachAndReturn).FontSize(small).FontColor(_theme.MutedColor);
+                    r.RelativeItem().AlignMiddle().LineHorizontal(0.6).LineColor(_theme.MutedColor).Dashed();
+                });
+
+                col.Item().PaddingTop(_theme.Size).Border(0.75, _theme.LineColor).Padding(_theme.Size).Row(row =>
+                {
+                    row.Spacing(_theme.Size);
+                    row.RelativeItem().Column(details =>
+                    {
+                        details.Spacing(_theme.Size * 0.3);
+                        if (slip.TitleValue != null)
+                        {
+                            details.Item().Text(slip.TitleValue).Bold().FontSize(_theme.Size * 1.1).FontColor(_theme.AccentColor);
+                        }
+
+                        if (_to?.NameValue != null)
+                        {
+                            details.Item().Text(_to.NameValue);
+                        }
+
+                        foreach (var (label, value, strong) in slip.Lines)
+                        {
+                            details.Item().Row(r =>
+                            {
+                                r.ConstantItem(35 * Mm).AlignBottom().Text(label).FontColor(_theme.MutedColor);
+                                var text = r.RelativeItem().Text(value);
+                                if (strong)
+                                {
+                                    text.Bold().FontSize(_theme.Size * 1.3);
+                                }
+                            });
+                        }
+
+                        if (slip.BarcodeValue != null)
+                        {
+                            details.Item().PaddingTop(_theme.Size * 0.4).Width(70 * Mm).Barcode(slip.BarcodeValue).BarHeight(11, Unit.Millimetre);
+                        }
+
+                        if (slip.InstructionsValue != null)
+                        {
+                            details.Item().PaddingTop(_theme.Size * 0.3).Text(slip.InstructionsValue).FontSize(small).FontColor(_theme.MutedColor);
+                        }
+                    });
+
+                    if (slip.QrValue != null)
+                    {
+                        row.ConstantItem(30 * Mm).Column(qr =>
+                        {
+                            qr.Item().QrCode(slip.QrValue).QuietZone(0);
+                            if (slip.QrCaption != null)
+                            {
+                                qr.Item().PaddingTop(3).Text(slip.QrCaption).FontSize(small).FontColor(_theme.MutedColor).AlignCenter();
+                            }
+                        });
+                    }
+                });
             });
         }
     }

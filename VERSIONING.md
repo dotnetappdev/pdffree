@@ -15,6 +15,35 @@ FreePdf follows [Semantic Versioning 2.0](https://semver.org/). All packages in 
 - `Directory.Build.props` → `VersionPrefix`. CI adds `-ci.<run>` for prerelease builds.
 - `AssemblyVersion` changes only on a major release (`1.0.0.0`, `2.0.0.0`, …), so .NET Framework apps don't need new binding redirects for minor and patch updates. It is `0.0.0.0` during 0.x.
 
+## Releasing to NuGet
+
+The packages are published to nuget.org by `.github/workflows/release.yml` when a version tag is pushed.
+
+**Once:**
+1. Sign in to nuget.org. Under *Account → API keys*, create a key with the scope **Push new packages and package versions** and the glob pattern `FreePdf*`.
+2. In GitHub, save it as the repository secret `NUGET_API_KEY` (*Settings → Secrets and variables → Actions*).
+3. Optional, recommended: reserve the `FreePdf` ID prefix on nuget.org (contact NuGet support), so packages that start with `FreePdf.` show a verified tick and nobody else can use the prefix.
+
+**For each release:**
+1. Set `VersionPrefix` in `Directory.Build.props` to the new version.
+2. Move the *Unreleased* notes in `CHANGELOG.md` under a heading for that version, then commit.
+3. Tag the release and push the tag:
+   ```bash
+   git tag v0.1.0 && git push origin v0.1.0                    # a release
+   git tag v0.2.0-preview.1 && git push origin v0.2.0-preview.1  # a prerelease
+   ```
+
+The workflow then:
+- checks that the tag matches `VersionPrefix`;
+- builds and runs the tests;
+- packs all 8 packages with symbols (`.snupkg`) and Source Link;
+- pushes them to nuget.org;
+- creates a GitHub release with the packages attached.
+
+A tag with a suffix such as `-preview.1` is published as a prerelease.
+
+Every push to `main` also packs `-ci.<run>` prerelease packages in CI and keeps them as a build artifact. They are not published.
+
 ## How compatibility is enforced
 
 1. **Package validation** (`EnablePackageValidation`) runs on every `dotnet pack` and checks that every target framework in a package exposes a compatible API.

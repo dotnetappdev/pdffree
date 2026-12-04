@@ -12,7 +12,7 @@ namespace FreePdf.Documents
 
         internal List<string> AddressLines { get; } = new List<string>();
 
-        internal List<(string? Label, string Value)> Details { get; } = new List<(string?, string)>();
+        internal List<(string? Label, string Value, ContactKind Kind)> Details { get; } = new List<(string?, string, ContactKind)>();
 
         internal string? Street { get; private set; }
 
@@ -89,14 +89,14 @@ namespace FreePdf.Documents
         public PartyDescriptor Email(string email)
         {
             EmailValue ??= email;
-            return Detail(null, email);
+            return Add(null, email, ContactKind.Email);
         }
 
         /// <summary>A phone number.</summary>
-        public PartyDescriptor Phone(string phone) => Detail(null, phone);
+        public PartyDescriptor Phone(string phone) => Add(null, phone, ContactKind.Phone);
 
         /// <summary>A website.</summary>
-        public PartyDescriptor Website(string website) => Detail(null, website);
+        public PartyDescriptor Website(string website) => Add(null, website, ContactKind.Website);
 
         /// <summary>A tax or VAT number, shown with <paramref name="label"/> (default "VAT no.").</summary>
         public PartyDescriptor TaxId(string taxId, string label = "VAT no.")
@@ -113,11 +113,13 @@ namespace FreePdf.Documents
         }
 
         /// <summary>Any other labelled line, such as a customer number.</summary>
-        public PartyDescriptor Detail(string? label, string value)
+        public PartyDescriptor Detail(string? label, string value) => Add(label, value, ContactKind.Other);
+
+        private PartyDescriptor Add(string? label, string value, ContactKind kind)
         {
             if (!string.IsNullOrWhiteSpace(value))
             {
-                Details.Add((label, value));
+                Details.Add((label, value, kind));
             }
 
             return this;
@@ -147,5 +149,13 @@ namespace FreePdf.Documents
             (build ?? throw new ArgumentNullException(nameof(build)))(party);
             return party;
         }
+    }
+
+    internal enum ContactKind
+    {
+        Other,
+        Phone,
+        Email,
+        Website,
     }
 }

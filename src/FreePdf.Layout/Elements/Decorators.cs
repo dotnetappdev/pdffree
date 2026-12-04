@@ -313,6 +313,11 @@ namespace FreePdf.Layout.Elements
 
         public PdfColor Color { get; set; } = PdfColor.Black;
 
+        /// <summary>Dash and gap lengths in points; 0 for a solid line.</summary>
+        public double Dash { get; set; }
+
+        public double Gap { get; set; }
+
         public override double MaxContentWidth(LayoutContext ctx) => _vertical ? _thickness : double.PositiveInfinity;
 
         public override LayoutResult Layout(LayoutContext ctx, double width, double height, bool atTop)
@@ -324,8 +329,22 @@ namespace FreePdf.Layout.Elements
 
             var color = Color;
             return LayoutResult.Full(_vertical
-                ? new DelegateFragment(_thickness, 0, (dc, box) => dc.FillRect(new Box(box.X, box.Y, _thickness, box.Height), color))
-                : new DelegateFragment(width, _thickness, (dc, box) => dc.FillRect(new Box(box.X, box.Y, box.Width, _thickness), color)));
+                ? new DelegateFragment(_thickness, 0, (dc, box) => Draw(dc, box.Y, box.Height, (from, length) => new Box(box.X, from, _thickness, length), color))
+                : new DelegateFragment(width, _thickness, (dc, box) => Draw(dc, box.X, box.Width, (from, length) => new Box(from, box.Y, length, _thickness), color)));
+        }
+
+        private void Draw(DrawContext dc, double start, double length, Func<double, double, Box> segment, PdfColor color)
+        {
+            if (Dash <= 0)
+            {
+                dc.FillRect(segment(start, length), color);
+                return;
+            }
+
+            for (var at = 0.0; at < length; at += Dash + Gap)
+            {
+                dc.FillRect(segment(start + at, Math.Min(Dash, length - at)), color);
+            }
         }
     }
 

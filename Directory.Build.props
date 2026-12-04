@@ -16,7 +16,19 @@
     <PackageProjectUrl>https://github.com/dotnetappdev/pdffree</PackageProjectUrl>
     <RepositoryUrl>https://github.com/dotnetappdev/pdffree</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageTags>pdf;pdf-generation;pdf-viewer;pdf-renderer;pdf-parser;invoice;e-invoice;zugferd;factur-x;pdfa;qrcode;barcode;din5008;skiasharp;blazor;aspnetcore</PackageTags>
+    <PackageReleaseNotes>See https://github.com/dotnetappdev/pdffree/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <Copyright>Copyright (c) FreePdf contributors</Copyright>
+    <RepositoryType>git</RepositoryType>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Symbols (.snupkg) and Source Link, so debuggers can step into the published source. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <!-- Library (src/) settings -->
@@ -27,7 +39,9 @@
     <!-- <PackageValidationBaselineVersion>1.0.0</PackageValidationBaselineVersion> -->
   </PropertyGroup>
   <ItemGroup Condition="$(MSBuildProjectDirectory.Contains('$([System.IO.Path]::DirectorySeparatorChar)src$([System.IO.Path]::DirectorySeparatorChar)'))">
-    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <!-- The package page shows a short readme with absolute links (the repository README uses relative image paths). -->
+    <None Include="$(MSBuildThisFileDirectory)assets/PACKAGE.md" Pack="true" PackagePath="README.md" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
   <!-- Test settings -->

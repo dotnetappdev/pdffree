@@ -337,6 +337,16 @@ namespace FreePdf.Layout
 
         /// <summary>The line colour as hex.</summary>
         public LineDescriptor LineColor(string hex) => LineColor(PdfColor.FromHex(hex));
+
+        /// <summary>Draws the line as dashes, such as a cut line on a tear-off slip.</summary>
+        /// <param name="dash">The length of each dash in points.</param>
+        /// <param name="gap">The space between dashes in points.</param>
+        public LineDescriptor Dashed(double dash = 4, double gap = 3)
+        {
+            _element.Dash = dash > 0 ? dash : throw new ArgumentOutOfRangeException(nameof(dash), "The dash length must be positive.");
+            _element.Gap = gap > 0 ? gap : throw new ArgumentOutOfRangeException(nameof(gap), "The gap must be positive.");
+            return this;
+        }
     }
 
     /// <summary>Styles a QR code.</summary>

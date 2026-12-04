@@ -1,0 +1,61 @@
+name: Release
+
+# Publishes the FreePdf packages to nuget.org when a version tag is pushed:
+#   git tag v0.1.0 && git push origin v0.1.0          (a release)
+#   git tag v0.2.0-preview.1 && git push origin v0.2.0-preview.1   (a prerelease)
+#
+# One-time setup: create an API key on nuget.org (Account → API keys, scope "Push new packages and
+# package versions", glob pattern "FreePdf*") and save it as the repository secret NUGET_API_KEY
+# (Settings → Secrets and variables → Actions). See VERSIONING.md → Releasing.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write # to create the GitHub release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Read the version from the tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          prefix="$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)"
+          if [ "${version%%-*}" != "$prefix" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VersionPrefix $prefix in Directory.Build.props. Bump it (and CHANGELOG.md) first."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: dotnet restore
+      - run: dotnet build -c Release --no-restore -p:Version=$VERSION
+      - run: dotnet test -c Release --no-build
+
+      # Package validation (and, from 1.0, the API compatibility check against the baseline) runs during pack.
+      - run: dotnet pack -c Release --no-build -o artifacts -p:Version=$VERSION
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::The NUGET_API_KEY secret is not set. See the comment at the top of this workflow."
+            exit 1
+          fi
+          # The .snupkg symbol packages next to each .nupkg are pushed with it.
+          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          case "$VERSION" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" artifacts/* --title "FreePdf $VERSION" --generate-notes $flags
