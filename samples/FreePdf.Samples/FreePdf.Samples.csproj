@@ -1,11 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- A console app that writes example PDFs. Uses the FreePdf NuGet package (see ../Directory.Build.props). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\FreePdf\FreePdf.csproj" />
+    <PackageReference Include="FreePdf" />
   </ItemGroup>
 </Project>

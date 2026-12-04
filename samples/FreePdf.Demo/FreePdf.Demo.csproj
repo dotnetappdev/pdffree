@@ -1,14 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
   <!--
-    The FreePdf demo site: every sample generates its PDF in the browser and draws the preview
-    with FreePdf's own renderer (SkiaSharp compiled to WebAssembly). Needs the wasm-tools workload:
+    The FreePdf demo site (a Blazor WebAssembly app, not a library): every sample generates its PDF in the
+    browser and draws the preview with FreePdf's own renderer (SkiaSharp compiled to WebAssembly).
+    It uses the FreePdf NuGet package (see ../Directory.Build.props). Needs the wasm-tools workload:
       dotnet workload install wasm-tools
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <WasmBuildNative>true</WasmBuildNative>
     <!-- Culture data for the German, French and Spanish samples. -->
     <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
@@ -19,7 +18,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
     <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" />
-    <ProjectReference Include="..\..\src\FreePdf\FreePdf.csproj" />
+    <PackageReference Include="FreePdf" />
   </ItemGroup>
 
   <!-- The sample sources are shown on the site exactly as they run. -->

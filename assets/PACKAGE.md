@@ -34,7 +34,7 @@ byte[] pdf = Invoice.Create("INV-0042")
 | `FreePdf.AspNetCore` | ASP.NET Core integration |
 | `FreePdf.Blazor` | `<PdfViewer>` component |
 
-Targets: netstandard2.0, net462 and net8.0 (ASP.NET Core and Blazor: net8.0).
+Targets: netstandard2.0, net462, net8.0 and net10.0 (ASP.NET Core and Blazor: net8.0 and net10.0). The net462 and netstandard2.0 builds run on .NET Framework 4.6.2+, including ASP.NET Web Forms and MVC 5.
 
 ## Links
 

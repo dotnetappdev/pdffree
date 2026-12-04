@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    An ASP.NET Web Forms site on .NET Framework 4.8 that uses the FreePdf NuGet package, to show that the
+    library runs on classic ASP.NET as well as on .NET 10. The project is SDK-style so it builds with
+    `dotnet build` on any OS; running it needs Windows and IIS Express (see README.md → Samples).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <!-- IIS Express serves the project folder, so the assemblies go to bin\ like a classic web application. -->
+    <OutputPath>bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <PackageReference Include="FreePdf" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Default.aspx;Preview.ashx;Web.config" />
+  </ItemGroup>
+</Project>

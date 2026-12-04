@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [0.1.0] - Unreleased
 
 ### Added
+- `net10.0` builds of every package, alongside `netstandard2.0`, `net462` and `net8.0` (`FreePdf.AspNetCore` and `FreePdf.Blazor`: `net8.0` and `net10.0`). The repository now builds with the .NET 10 SDK.
+- Samples: they now use the FreePdf NuGet packages rather than the projects in `src/` (`samples/build-local-packages.sh` / `.ps1` packs the current sources), have their own `samples/FreePdf.Samples.sln`, and include an ASP.NET Web Forms site on .NET Framework 4.8 (`samples/FreePdf.WebForms`).
 - `FreePdf.Core`: `PdfDocument`, `PdfPage`, `PdfSize`, `PdfColor`, `PdfMetadata`, `RenderOptions`, `PdfLoadOptions`, `IPdfRenderer`, and the `IPdfEngine` engine abstraction.
 - `FreePdf.Parsing`: FreePdf's own PDF reader. It covers the file structure (xref streams, object streams, repair), filters, the standard security handler (RC4, AES-128, AES-256), fonts (TrueType, CFF, Type 1, Type 3, CMaps, ToUnicode), colour spaces, functions, shadings, patterns, images, a content-stream interpreter and text extraction. The Liberation fonts stand in for the standard 14 fonts.
 - `FreePdf.Skia`: `FreePdfEngine` (draws pages with SkiaSharp, including transparency groups and annotation appearances), `SkiaPdfRenderer` (PNG/JPEG/WebP, `SKBitmap`) and `SkiaPdfWriter.ImagesToPdf`.

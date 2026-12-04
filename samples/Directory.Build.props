@@ -1,0 +1,16 @@
+<Project>
+  <!-- The repository-wide settings (language version, nullable, warnings as errors, VersionPrefix). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    The samples use the FreePdf NuGet packages, exactly as your own app would, not the projects in src/.
+    By default they restore the packages that build-local-packages.sh / .ps1 put in artifacts/packages
+    (version <VersionPrefix>-local). To use a version published on nuget.org instead:
+      dotnet run -p:FreePdfVersion=0.1.0
+  -->
+  <PropertyGroup>
+    <FreePdfVersion Condition="'$(FreePdfVersion)' == ''">$(VersionPrefix)-local</FreePdfVersion>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

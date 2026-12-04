@@ -14,9 +14,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      # The .NET 10 SDK builds everything; the .NET 8 runtime runs the net8.0 tests.
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+          dotnet-version: 8.0.x
       - run: dotnet restore
       - run: dotnet build -c Release --no-restore
       # On Windows the core test project also runs on .NET Framework 4.8.
@@ -41,3 +43,17 @@ jobs:
         with:
           name: packages
           path: artifacts/*.nupkg
+
+  samples:
+    # The samples use the FreePdf NuGet packages, so this builds them against freshly packed ones.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet workload install wasm-tools
+      - run: samples/build-local-packages.sh
+      - run: dotnet build samples/FreePdf.Samples.sln -c Release
+      - run: dotnet run --project samples/FreePdf.Samples -c Release --no-build -- out

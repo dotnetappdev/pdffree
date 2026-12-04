@@ -65,7 +65,8 @@ Every push to `main` also packs `-ci.<run>` prerelease packages in CI and keeps 
 
 ## Target frameworks
 
-- Current: `netstandard2.0` (covers .NET Framework 4.6.1+, Mono, Xamarin, Unity), `net462` (so .NET Framework gets the native-asset build targets), and `net8.0`.
+- Current: `netstandard2.0` (covers .NET Framework 4.6.1+, Mono, Xamarin, Unity), `net462` (so .NET Framework apps, including ASP.NET Web Forms and MVC 5, get the native-asset build targets), `net8.0` and `net10.0`. `FreePdf.AspNetCore` and `FreePdf.Blazor` target `net8.0` and `net10.0`.
+- The repository builds with the .NET 10 SDK (`global.json`).
 - New .NET LTS releases are added in a minor release. A framework is dropped only in a major release, and no earlier than when Microsoft ends its support.
 
 ## `FreePdf.Parsing`

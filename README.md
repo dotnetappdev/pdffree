@@ -1,6 +1,6 @@
 # FreePdf
 
-Open, view, convert **and create** PDFs from **.NET Framework 4.6.2+**, **.NET 8+**, **Razor Pages/MVC** and **Blazor**.
+Open, view, convert **and create** PDFs from **.NET 10**, **.NET 8**, **.NET Framework 4.6.2+** (including **ASP.NET Web Forms** and **MVC 5**), **Razor Pages/MVC** and **Blazor**.
 
 - **Its own PDF engine.** FreePdf reads and draws PDFs with its own code (`FreePdf.Parsing`). It uses no other PDF library, managed or native.
 - **[SkiaSharp](https://github.com/mono/SkiaSharp) for drawing.** SkiaSharp is a 2D graphics library. FreePdf uses it to fill paths, draw glyph outlines and images, encode PNG/JPEG/WebP, and write image-only PDFs.
@@ -23,14 +23,16 @@ dotnet add package FreePdf --prerelease
 
 | Package | Targets | What it is |
 |---|---|---|
-| `FreePdf` | netstandard2.0, net462, net8.0 | **Start here.** `PdfFile`, `PdfConverter`, and everything below wired up |
-| `FreePdf.Core` | netstandard2.0, net462, net8.0 | API and abstractions only (`PdfDocument`, `PdfPage`, `IPdfRenderer`, `IPdfEngine`); no dependencies |
-| `FreePdf.Parsing` | netstandard2.0, net462, net8.0 | The PDF reader: objects, filters, encryption, fonts, content streams, text extraction. Fully managed; no SkiaSharp |
-| `FreePdf.Skia` | netstandard2.0, net462, net8.0 | `FreePdfEngine` (draws pages with SkiaSharp), `SkiaPdfRenderer` (PNG/JPEG/WebP/`SKBitmap`), `SkiaPdfWriter` (images to PDF) |
-| `FreePdf.Layout` | netstandard2.0, net462, net8.0 | Create PDFs from code with a fluent layout API: text, columns, rows, tables, images, headers, footers, page numbers |
-| `FreePdf.Documents` | netstandard2.0, net462, net8.0 | Fluent invoices, quotes, credit notes, receipts and letters (including DIN 5008), built on `FreePdf.Layout` |
-| `FreePdf.AspNetCore` | net8.0 | `AddFreePdf()`, `MapFreePdf()` page-image endpoints, `<pdf-page>` tag helper |
-| `FreePdf.Blazor` | net8.0 | `<PdfViewer>` component |
+| `FreePdf` | netstandard2.0, net462, net8.0, net10.0 | **Start here.** `PdfFile`, `PdfConverter`, and everything below wired up |
+| `FreePdf.Core` | netstandard2.0, net462, net8.0, net10.0 | API and abstractions only (`PdfDocument`, `PdfPage`, `IPdfRenderer`, `IPdfEngine`); no dependencies |
+| `FreePdf.Parsing` | netstandard2.0, net462, net8.0, net10.0 | The PDF reader: objects, filters, encryption, fonts, content streams, text extraction. Fully managed; no SkiaSharp |
+| `FreePdf.Skia` | netstandard2.0, net462, net8.0, net10.0 | `FreePdfEngine` (draws pages with SkiaSharp), `SkiaPdfRenderer` (PNG/JPEG/WebP/`SKBitmap`), `SkiaPdfWriter` (images to PDF) |
+| `FreePdf.Layout` | netstandard2.0, net462, net8.0, net10.0 | Create PDFs from code with a fluent layout API: text, columns, rows, tables, images, headers, footers, page numbers |
+| `FreePdf.Documents` | netstandard2.0, net462, net8.0, net10.0 | Fluent invoices, quotes, credit notes, receipts and letters (including DIN 5008), built on `FreePdf.Layout` |
+| `FreePdf.AspNetCore` | net8.0, net10.0 | `AddFreePdf()`, `MapFreePdf()` page-image endpoints, `<pdf-page>` tag helper |
+| `FreePdf.Blazor` | net8.0, net10.0 | `<PdfViewer>` component (a Razor class library) |
+
+**Which framework gets which build:** .NET 10 apps get `net10.0`, .NET 8 and 9 apps get `net8.0`, and .NET Framework 4.6.2–4.8.1 apps get `net462`. That covers ASP.NET Web Forms, MVC 5, WinForms, WPF and console apps on .NET Framework. Other `netstandard2.0` platforms, such as Mono and Unity, get `netstandard2.0`. `FreePdf.AspNetCore` and `FreePdf.Blazor` need ASP.NET Core, so they are .NET 8 and 10 only. On Web Forms, use `FreePdf` directly, as [`samples/FreePdf.WebForms`](samples/FreePdf.WebForms) does.
 
 ## Quick start
 
@@ -168,7 +170,7 @@ DocumentTotals totals = invoice.CalculateTotals();   // the same figures the PDF
 - **`Letter`** produces standard business letters or DIN 5008 forms A and B. The DIN forms put the address in the window-envelope position and add fold and punch marks.
 - **`ToDocument()`** returns the underlying `FreePdf.Layout` document if you need more control.
 
-`samples/FreePdf.Samples` generates an example of each: `dotnet run --project samples/FreePdf.Samples -- out`.
+`samples/FreePdf.Samples` generates an example of each (see [Samples and demos](#samples-and-demos) for how to run it).
 
 ### Payment QR codes
 
@@ -300,6 +302,61 @@ To serve a generated PDF from ASP.NET Core, return `Results.File(pdf, "applicati
 
 `PdfDocument` is safe to share between threads. Calls on one document run one at a time. Different documents have no shared lock, so they render fully in parallel.
 
+## Samples and demos
+
+Everything in `src/` is a **library that ships as a NuGet package**. That includes `FreePdf.Blazor` and `FreePdf.AspNetCore`. They are class libraries because they are the Blazor component and the ASP.NET Core integration you add to *your* app. They are not demos, and you can't run them on their own.
+
+The demos are separate **apps** in `samples/`. They are not part of any package, and they reference the **FreePdf NuGet packages** (`<PackageReference Include="FreePdf" />`) exactly as your own app would, not the projects in `src/`. They have their own solution, `samples/FreePdf.Samples.sln`. `FreePdf.sln` at the root contains only the libraries and their tests.
+
+| Sample | What it is | Framework |
+|---|---|---|
+| [`samples/FreePdf.Demo`](samples/FreePdf.Demo) | The [live demo site](https://dotnetappdev.github.io/pdffree/) (Blazor WebAssembly) | .NET 10 |
+| [`samples/FreePdf.Samples`](samples/FreePdf.Samples) | Console app that writes an invoice, quote, receipt, DIN 5008 letter and layout showcase | .NET 10 |
+| [`samples/FreePdf.WebForms`](samples/FreePdf.WebForms) | ASP.NET Web Forms page that previews (`.ashx` handler) and downloads a generated invoice | .NET Framework 4.8 |
+
+### 1. Get the packages
+
+The samples restore FreePdf version `<VersionPrefix>-local` (currently `0.1.0-local`) from `artifacts/packages`. Their package sources are set in [`samples/nuget.config`](samples/nuget.config). Pack the current sources into that folder once, and again whenever you change the libraries:
+
+```bash
+samples/build-local-packages.sh        # macOS/Linux
+```
+
+```powershell
+.\samples\build-local-packages.ps1      # Windows
+```
+
+To use a version published on nuget.org instead, pass it to any build or run command, for example `dotnet run -p:FreePdfVersion=0.1.0`.
+
+### 2. Run a sample
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Each sample runs on its own.
+
+**Demo site** (Blazor WebAssembly). Open the URL it prints, usually http://localhost:5000:
+
+```bash
+dotnet workload install wasm-tools        # once; SkiaSharp's native code is linked into the WebAssembly runtime
+cd samples/FreePdf.Demo
+dotnet run
+```
+
+**Console samples.** This writes the PDFs to `./out`:
+
+```bash
+dotnet run --project samples/FreePdf.Samples -- out
+```
+
+**Web Forms** (Windows only, since it needs .NET Framework 4.8 and IIS Express). Build it, then serve the project folder and open http://localhost:8080/Default.aspx:
+
+```powershell
+dotnet build samples\FreePdf.WebForms
+& "C:\Program Files\IIS Express\iisexpress.exe" /path:"$PWD\samples\FreePdf.WebForms" /port:8080
+```
+
+It builds on any OS (`dotnet build` uses the .NET Framework reference assemblies), but only Windows can run it.
+
+**In Visual Studio:** open `samples/FreePdf.Samples.sln`, right-click a project and choose **Set as Startup Project**, then press F5. For Web Forms, use the IIS Express command above, or attach the folder to IIS as an application.
+
 ## Demo site
 
 `samples/FreePdf.Demo` is the live demo, a **Blazor WebAssembly site on .NET 10** modelled on the QuickGrid sample site. Every example on it is live, not a picture. Change an option, such as the language, currency, tax rate, line items, letter form or number of table rows, and FreePdf builds the PDF again in your browser. FreePdf's own renderer then draws the new pages on screen. Each example also shows:
@@ -314,13 +371,7 @@ The examples:
 
 Nothing is uploaded: SkiaSharp is compiled to WebAssembly, so generating, parsing and rendering all happen on the visitor's machine.
 
-The site needs the .NET 10 SDK (its folder has its own `global.json`). The libraries themselves still build with the .NET 8 SDK.
-
-```bash
-cd samples/FreePdf.Demo
-dotnet workload install wasm-tools        # once; SkiaSharp's native code is linked into the WebAssembly runtime
-dotnet run
-```
+To run it locally, see [Samples and demos](#2-run-a-sample).
 
 `.github/workflows/demo.yml` publishes the site to GitHub Pages on every push to `main`. In the repository's Settings → Pages, set the source to **GitHub Actions** once.
 
@@ -339,9 +390,11 @@ The screenshots below are for this README only; they were taken from the running
 
 ## Building and testing
 
+The repository builds with the **.NET 10 SDK** (`global.json`). The tests run on .NET 10 and .NET 8, so install the .NET 8 runtime too if you want to run both.
+
 ```bash
-dotnet build
-dotnet test            # on Windows the core tests also run on .NET Framework 4.8
+dotnet build           # FreePdf.sln: the libraries and tests (not the samples)
+dotnet test            # net10.0 and net8.0; on Windows the core tests also run on .NET Framework 4.8
 dotnet pack -c Release -o artifacts
 ```
 
