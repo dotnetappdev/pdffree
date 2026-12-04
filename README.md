@@ -5,6 +5,10 @@ Open, view, convert **and create** PDFs from **.NET Framework 4.6.2+**, **.NET 8
 - **Its own PDF engine.** FreePdf reads and draws PDFs with its own code (`FreePdf.Parsing`). It uses no other PDF library, managed or native.
 - **[SkiaSharp](https://github.com/mono/SkiaSharp) for drawing.** SkiaSharp is a 2D graphics library. FreePdf uses it to fill paths, draw glyph outlines and images, encode PNG/JPEG/WebP, and write image-only PDFs.
 
+**[Live demo](https://dotnetappdev.github.io/pdffree/)**: every sample runs in your browser. FreePdf generates the PDF there and draws the preview with its own renderer (see [Demo site](#demo-site)).
+
+![The demo site's invoice page: options on the left, the generated invoice drawn by FreePdf on the right](docs/images/demo-invoice.png)
+
 > Status: **0.1.0, pre-release.** The API may still change before 1.0 (see [VERSIONING.md](VERSIONING.md)).
 
 ## Packages
@@ -99,9 +103,30 @@ Fonts: `FontManager.Sans`, `Serif` and `Mono` are built in. `FontManager.Registe
 Not supported yet in layout:
 - complex-script shaping (Arabic, Hebrew, Indic) and right-to-left text;
 - ligatures and GPOS kerning (only the `kern` table is read);
-- CFF-based `.otf` fonts and font fallback;
-- row spans;
-- PDF/A.
+- CFF-based `.otf` fonts and font fallback (characters missing from a font are drawn as a replacement mark);
+- row spans.
+
+### QR codes and barcodes
+
+```csharp
+row.ConstantItem(90).QrCode("https://example.com");                   // QR, versions 1–40, any error correction level
+col.Item().Width(220).Barcode("FREEPDF-0042").BarHeight(40);         // Code 128, text printed underneath
+```
+
+Both encoders are FreePdf's own, and the codes are drawn as vector shapes, so they print sharply at any size. `QrCode.Encode` and `Code128.Encode` (in `FreePdf.Layout.Barcodes`) give the raw modules and bars if you need them elsewhere. The encoders were checked by decoding 115 generated codes with the zxing-cpp reader. These cover every QR version, error correction level and encoding mode.
+
+### PDF/A and attachments
+
+```csharp
+Document.Create(doc => doc
+    .PdfA()                                                        // PDF/A-3b; PdfAConformance.PdfA2B for 2b
+    .Attach("data.csv", csvBytes, "text/csv", relationship: AttachmentRelationship.Source)
+    .Page(page => ...));
+```
+
+PDF/A mode writes the XMP metadata (kept in step with the document info) and an sRGB ICC output intent. It refuses content that PDF/A forbids, such as CMYK JPEGs with an RGB intent. A validator such as veraPDF has not yet been run against this output; see [Verification](#verification).
+
+![QR codes and barcodes in the demo](docs/images/demo-barcodes.png)
 
 ## Invoices, quotes, receipts and letters
 
@@ -137,7 +162,38 @@ DocumentTotals totals = invoice.CalculateTotals();   // the same figures the PDF
 
 `samples/FreePdf.Samples` generates an example of each: `dotnet run --project samples/FreePdf.Samples -- out`.
 
-These documents are printable PDFs, not structured e-invoices. If you have to send ZUGFeRD/Factur-X, XRechnung or Peppol invoices, those aren't produced yet.
+### Payment QR codes
+
+```csharp
+invoice.Currency("EUR").SepaQrCode("DE89 3704 0044 0532 0130 00", "COBADEFFXXX");
+```
+
+This prints an EPC QR code (GiroCode) for the balance due next to the payment details. Banking apps across the euro area scan it to pre-fill the transfer. The IBAN's check digits are verified. `PaymentQrCode(text)` prints any other QR code, such as a payment link, and `PaymentQr.Epc(...)` builds the EPC text on its own.
+
+### E-invoices: ZUGFeRD 2 and Factur-X
+
+```csharp
+var invoice = Invoice.Create("RE-2026-117").Issued(new DateTime(2026, 12, 4)).DueInDays(14)
+    .Seller(s => s.Name("Muster GmbH").PostalAddress("Hauptstraße 1", "10115", "Berlin", "DE").TaxId("DE123456789"))
+    .Buyer(b => b.Name("Beispiel AG").PostalAddress("Marktplatz 42", "80331", "München", "DE"))
+    .Currency("EUR", CultureInfo.GetCultureInfo("de-DE")).TaxRate(19)
+    .Item(i => i.Description("Beratung").Quantity(8, "Std.").UnitPrice(120m))
+    .PaymentAccount("DE89 3704 0044 0532 0130 00")
+    .EInvoice();                                   // EInvoiceProfile.EN16931 (default) or Basic
+
+byte[] pdf = invoice.GeneratePdf();                // PDF/A-3b with factur-x.xml embedded
+string xml = invoice.ToCiiXml();                   // the CII XML on its own
+```
+
+`EInvoice()` works on `Invoice` and `CreditNote`. It turns the PDF into PDF/A-3b and embeds the invoice as UN/CEFACT Cross Industry Invoice XML. The file is named `factur-x.xml`, with the Factur-X XMP schema, which is the format of ZUGFeRD 2.x and Factur-X 1.0.
+- **Required data:** seller and buyer need `PostalAddress` (with a country) and the seller needs a VAT number. If anything is missing, the exception lists all of it.
+- **Tax categories:** 0% lines are zero-rated (Z), or exempt (E) with `TaxExemption("…")`.
+- **Delivery date:** set it with `DeliveryDate`; it defaults to the issue date.
+- **Units of measure:** they come from the unit names ("hrs" becomes `HUR`, "kg" becomes `KGM`) or from `UnitCode`.
+
+The XML passes the official Factur-X 1.09 XSDs and the EN 16931 schematron with no errors or warnings; see [Verification](#verification). XRechnung (the German public-sector CIUS) and Peppol UBL are not produced.
+
+![The e-invoice sample](docs/images/demo-e-invoice.png)
 
 ## What the engine supports
 
@@ -203,6 +259,33 @@ To serve a generated PDF from ASP.NET Core, return `Results.File(pdf, "applicati
 ## Threading
 
 `PdfDocument` is safe to share between threads. Calls on one document run one at a time. Different documents have no shared lock, so they render fully in parallel.
+
+## Demo site
+
+`samples/FreePdf.Demo` is a Blazor WebAssembly site modelled on the QuickGrid sample site. Its sidebar lists the samples, and each page shows live options, the generated pages, the exact source code and a download button. It covers:
+- business documents: invoices, e-invoices (with the embedded XML), quotes, receipts, credit notes and DIN letters;
+- layout: text, tables, rows and images, and barcodes;
+- a PDF viewer that opens any file and shows its pages, text, metadata and attachments.
+
+Nothing is uploaded: generation, parsing and rendering all run in the browser, with SkiaSharp compiled to WebAssembly.
+
+```bash
+dotnet workload install wasm-tools        # once; SkiaSharp's native code is linked into the WebAssembly runtime
+dotnet run --project samples/FreePdf.Demo
+```
+
+`.github/workflows/demo.yml` publishes it to GitHub Pages on every push to `main`. In the repository's Settings → Pages, set the source to **GitHub Actions** once.
+
+| | |
+|---|---|
+| ![Overview](docs/images/demo-overview.png) | ![DIN 5008 letter](docs/images/demo-letter.png) |
+| ![Rows, columns and images](docs/images/demo-layout.png) | ![Open a PDF](docs/images/demo-viewer.png) |
+
+## Verification
+
+- **QR codes and barcodes:** 115 generated codes, decoded with zxing-cpp. They cover QR versions 1–40, all error correction levels and every encoding mode, plus Code 128. The tests pin these encodings.
+- **E-invoice XML:** checked with the official Factur-X 1.09 XSDs and the EN 16931 schematron (run with Saxon). Five invoices were tested, covering several tax rates, line and document discounts, shipping, prepayment, tax exemption, a credit note and the BASIC profile. There were no errors or warnings.
+- **PDF/A:** checked structurally only. Poppler reads the XMP, the attachments and the dates. LittleCMS loads the ICC profile, and it maps colours exactly like LittleCMS's own sRGB. A full PDF/A validator (veraPDF) has **not** been run yet.
 
 ## Building and testing
 

@@ -1,0 +1,19 @@
+@page "/tables"
+
+<PageHeader Title="Tables and pagination">
+    Tables size their columns as constants or shares of the width, split across pages between rows, and
+    repeat their header row on every page. The footer counts pages with <code>CurrentPageNumber</code> and
+    <code>TotalPages</code>.
+</PageHeader>
+
+<DemoFrame Generate="() => TableSample.Build(_options)" SourceFile="TableSample.cs" FileName="table.pdf">
+    <Options>
+        <Field Label="@($"Rows ({_options.Rows})")"><input type="range" min="5" max="400" step="5" @bind="_options.Rows" @bind:event="oninput" /></Field>
+        <label class="check"><input type="checkbox" @bind="_options.Striped" /> Striped rows</label>
+        <label class="check"><input type="checkbox" @bind="_options.Landscape" /> Landscape</label>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly TableOptions _options = new();
+}

@@ -133,7 +133,7 @@ namespace FreePdf.Parsing.Security
                     }
 
                     byte[] hash;
-                    using (var md5 = MD5.Create())
+                    using (var md5 = new FreePdf.Internal.Md5())
                     {
                         hash = md5.ComputeHash(input);
                     }
@@ -178,7 +178,7 @@ namespace FreePdf.Parsing.Security
         // Algorithm 2: computing the file key (revisions 2-4).
         private static byte[] ComputeKey(byte[] password, byte[] o, int p, byte[] id, int r, int keyLength, bool encryptMetadata)
         {
-            using var md5 = MD5.Create();
+            using var md5 = new FreePdf.Internal.Md5();
             var buffer = new System.IO.MemoryStream();
             buffer.Write(Pad(password), 0, 32);
             buffer.Write(o, 0, Math.Min(32, o.Length));
@@ -217,7 +217,7 @@ namespace FreePdf.Parsing.Security
             }
 
             byte[] hash;
-            using (var md5 = MD5.Create())
+            using (var md5 = new FreePdf.Internal.Md5())
             {
                 var input = new byte[32 + id.Length];
                 Buffer.BlockCopy(Padding, 0, input, 0, 32);
@@ -238,7 +238,7 @@ namespace FreePdf.Parsing.Security
         private static byte[] RecoverUserPasswordFromOwner(byte[] ownerPassword, byte[] o, int r, int keyLength)
         {
             byte[] hash;
-            using (var md5 = MD5.Create())
+            using (var md5 = new FreePdf.Internal.Md5())
             {
                 hash = md5.ComputeHash(Pad(ownerPassword));
                 if (r >= 3)

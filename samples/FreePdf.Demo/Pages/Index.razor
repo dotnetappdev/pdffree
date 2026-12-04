@@ -1,0 +1,59 @@
+@page "/"
+
+<PageHeader Title="FreePdf">
+    Create, view and convert PDFs from .NET with no other PDF library: FreePdf has its own PDF writer,
+    layout engine, parser and renderer. Every sample on this site runs entirely in your browser
+    (Blazor WebAssembly): the PDF is generated there, and the previews are drawn by FreePdf's own renderer.
+</PageHeader>
+
+<div class="cards">
+    <a class="card" href="invoice">
+        <h3>Invoices</h3>
+        <p>Fluent invoices with tax per rate, discounts, shipping, languages and payment QR codes.</p>
+    </a>
+    <a class="card" href="e-invoice">
+        <h3>E-invoices</h3>
+        <p>ZUGFeRD 2 / Factur-X: PDF/A-3b with EN 16931 XML embedded, ready for accounting software.</p>
+    </a>
+    <a class="card" href="letter">
+        <h3>Letters</h3>
+        <p>Business letters in a standard layout or DIN 5008 Form A and B, with fold marks.</p>
+    </a>
+    <a class="card" href="tables">
+        <h3>Tables</h3>
+        <p>Tables that split across pages, with header rows that repeat and page numbers.</p>
+    </a>
+    <a class="card" href="barcodes">
+        <h3>QR codes and barcodes</h3>
+        <p>Our own QR code and Code 128 encoders, drawn as sharp vectors.</p>
+    </a>
+    <a class="card" href="viewer">
+        <h3>Open a PDF</h3>
+        <p>Load any PDF to see its pages, text, metadata and attachments.</p>
+    </a>
+</div>
+
+<h2>Get started</h2>
+<pre class="code"><code>dotnet add package FreePdf</code></pre>
+<pre class="code"><code>using FreePdf.Layout;
+
+byte[] pdf = Document.Create(doc => doc.Page(page =>
+{
+    page.Size(PageSize.A4).Margin(2, Unit.Centimetre);
+    page.Header().Text("Hello, FreePdf").FontSize(24).Bold();
+    page.Content().Text("Generated with FreePdf's own PDF engine.");
+    page.Footer().AlignCenter().Text(t => { t.Span("Page "); t.CurrentPageNumber(); });
+})).GeneratePdf();</code></pre>
+
+<h2>Packages</h2>
+<table class="grid">
+    <thead><tr><th>Package</th><th>What it does</th></tr></thead>
+    <tbody>
+        <tr><td><code>FreePdf</code></td><td>Everything below, wired up. Start here.</td></tr>
+        <tr><td><code>FreePdf.Layout</code></td><td>Fluent layout API, PDF writer, fonts, images, QR codes, PDF/A</td></tr>
+        <tr><td><code>FreePdf.Documents</code></td><td>Invoices, quotes, receipts, credit notes, letters, Factur-X</td></tr>
+        <tr><td><code>FreePdf.Parsing</code></td><td>Reads PDFs: objects, encryption, fonts, text extraction</td></tr>
+        <tr><td><code>FreePdf.Skia</code></td><td>Draws PDF pages to PNG, JPEG or WebP with SkiaSharp</td></tr>
+        <tr><td><code>FreePdf.AspNetCore</code>, <code>FreePdf.Blazor</code></td><td>Page-image endpoints, tag helper and a <code>&lt;PdfViewer&gt;</code> component</td></tr>
+    </tbody>
+</table>

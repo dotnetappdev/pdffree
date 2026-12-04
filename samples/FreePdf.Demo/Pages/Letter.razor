@@ -1,0 +1,23 @@
+@page "/letter"
+
+<PageHeader Title="Letters and DIN 5008">
+    <code>Letter.Create()</code> writes business letters. The DIN 5008 layouts put the recipient exactly in the
+    window of a DL or C5/6 envelope and add fold and punch marks; long letters continue onto more pages.
+</PageHeader>
+
+<DemoFrame Generate="() => LetterSample.Build(_options)" SourceFile="LetterSample.cs" FileName="letter.pdf">
+    <Options>
+        <Field Label="Layout">
+            <select @bind="_options.Layout">
+                <option value="@FreePdf.Documents.LetterLayout.Standard">Standard</option>
+                <option value="@FreePdf.Documents.LetterLayout.Din5008A">DIN 5008 Form A</option>
+                <option value="@FreePdf.Documents.LetterLayout.Din5008B">DIN 5008 Form B</option>
+            </select>
+        </Field>
+        <Field Label="@($"Paragraphs ({_options.Paragraphs})")"><input type="range" min="1" max="16" @bind="_options.Paragraphs" @bind:event="oninput" /></Field>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly LetterOptions _options = new();
+}

@@ -1,0 +1,33 @@
+@page "/text"
+
+<PageHeader Title="Text and fonts">
+    Text is shaped and wrapped by FreePdf itself, with kerning and subset font embedding. Liberation Sans,
+    Serif and Mono are bundled (and answer to Arial, Times and Courier); register any TrueType font with
+    <code>FontManager.Register</code>.
+</PageHeader>
+
+<DemoFrame Generate="() => TextSample.Build(_options)" SourceFile="TextSample.cs" FileName="text.pdf">
+    <Options>
+        <Field Label="Font">
+            <select @bind="_options.Font">
+                <option value="@FreePdf.Layout.FontManager.Serif">Liberation Serif</option>
+                <option value="@FreePdf.Layout.FontManager.Sans">Liberation Sans</option>
+                <option value="@FreePdf.Layout.FontManager.Mono">Liberation Mono</option>
+            </select>
+        </Field>
+        <Field Label="@($"Size ({_options.Size} pt)")"><input type="range" min="7" max="16" step="0.5" @bind="_options.Size" @bind:event="oninput" /></Field>
+        <Field Label="@($"Line height ({_options.LineHeight})")"><input type="range" min="1" max="2" step="0.05" @bind="_options.LineHeight" @bind:event="oninput" /></Field>
+        <Field Label="Alignment">
+            <select @bind="_options.Alignment">
+                @foreach (var a in Enum.GetValues<FreePdf.Layout.TextAlignment>())
+                {
+                    <option value="@a">@a</option>
+                }
+            </select>
+        </Field>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly TextOptions _options = new();
+}

@@ -1,0 +1,30 @@
+@page "/layout"
+@inject Assets Assets
+
+<PageHeader Title="Rows, columns and images">
+    Containers nest: a <code>Row</code> places items side by side (fixed, relative or auto widths), a
+    <code>Column</code> stacks them, and decorators such as <code>Padding</code>, <code>Background</code>,
+    <code>Border</code> and <code>Align…</code> wrap whatever comes next. Images are JPEG or PNG, with transparency.
+</PageHeader>
+
+@if (_ready)
+{
+    <DemoFrame Generate="() => LayoutSample.Build(_options)" SourceFile="LayoutSample.cs" FileName="product-sheet.pdf">
+        <Options>
+            <Field Label="Accent colour"><input type="color" @bind="_options.Accent" /></Field>
+            <label class="check"><input type="checkbox" @bind="_options.Borders" /> Card borders</label>
+        </Options>
+    </DemoFrame>
+}
+
+@code {
+    private readonly LayoutOptions _options = new();
+    private bool _ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _options.Logo = await Assets.GetAsync("img/logo.png");
+        _options.Photo = await Assets.GetAsync("img/lamp.jpg");
+        _ready = true;
+    }
+}

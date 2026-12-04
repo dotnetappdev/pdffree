@@ -13,4 +13,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="FreePdf.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\Md5.cs" Link="Shared\Md5.cs" />
+  </ItemGroup>
 </Project>

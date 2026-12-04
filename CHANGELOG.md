@@ -21,5 +21,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `FreePdf.AspNetCore`: `AddFreePdf`, `MapFreePdf` endpoints, `IPdfSourceProvider`, `FileSystemPdfSourceProvider`, and the `<pdf-page>` tag helper.
 - `FreePdf.Blazor`: `PdfViewer` component with page and zoom controls.
 
+- `FreePdf.Layout`: QR codes (`QrCode`, versions 1–40, all error correction levels) and Code 128 barcodes (`Barcode`). Both encoders are FreePdf's own and draw as vectors.
+- `FreePdf.Layout`: PDF/A-2b and PDF/A-3b output (`PdfA()`), with XMP metadata and an sRGB output intent. Also file attachments (`Attach`), custom XMP (`CustomXmp`), and `Align(TextAlignment)` on text descriptors.
+- `FreePdf.Documents`:
+  - Factur-X / ZUGFeRD 2 e-invoices (`EInvoice()`, `ToCiiXml()`), with the BASIC and EN 16931 profiles, for invoices and credit notes.
+  - EPC payment QR codes (`SepaQrCode`, `PaymentQr.Epc`, `PaymentQr.IsValidIban`) and `PaymentQrCode`.
+  - `PaymentAccount`, `TaxExemption` and `DeliveryDate`.
+  - `PartyDescriptor.PostalAddress` and `LineItemDescriptor.UnitCode`.
+- Demo site (`samples/FreePdf.Demo`): Blazor WebAssembly samples with live previews drawn by FreePdf's renderer, plus a GitHub Pages workflow.
+
+### Changed
+- `FreePdf.Documents`: the document discount is split across tax rates so the parts add up to it exactly.
+- `FreePdf.Documents`: dates now use the culture's long date without the weekday, such as "4. Dezember 2026" or "December 4, 2026".
+- `FreePdf.Layout`: characters missing from a font are drawn as a replacement mark instead of the `.notdef` glyph, and dropped if they are invisible format characters. The text layer keeps them.
+- MD5 (for file IDs and the RC4/AES-128 security handlers) is now computed in managed code, so writing PDFs and opening encrypted files also work in browsers.
+
 ### Removed
 - The PDFium-based engine (`FreePdf.Pdfium`) that existed during development. FreePdf no longer depends on any PDF library.

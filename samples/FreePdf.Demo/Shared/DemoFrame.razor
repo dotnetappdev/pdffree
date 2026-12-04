@@ -1,0 +1,152 @@
+@*
+    One sample: options on the left, then tabs with the preview (pages drawn by FreePdf's own
+    renderer), the sample's source code, and any extra output such as e-invoice XML.
+*@
+@using FreePdf.Skia
+@inject IJSRuntime JS
+
+<section class="demo">
+    @if (Options != null)
+    {
+        <div class="options">
+            @Options
+            <button class="btn primary" @onclick="GenerateAsync" disabled="@_busy">@(_busy ? "Generating…" : "Update preview")</button>
+        </div>
+    }
+
+    <div class="output">
+        <div class="tabs">
+            <button class="@Tab(0)" @onclick="() => _tab = 0">Preview</button>
+            <button class="@Tab(1)" @onclick="() => _tab = 1">Code</button>
+            @if (ExtraTitle != null)
+            {
+                <button class="@Tab(2)" @onclick="() => _tab = 2">@ExtraTitle</button>
+            }
+
+            <span class="spacer"></span>
+            @if (_pdf != null)
+            {
+                <span class="meta">@_pages.Count page@(_pages.Count == 1 ? "" : "s") · @(_pdf.Length / 1024.0 > 1 ? $"{_pdf.Length / 1024.0:0.#} KB" : $"{_pdf.Length} bytes") · @_milliseconds ms</span>
+                <button class="btn" @onclick="OpenAsync">Open</button>
+                <button class="btn primary" @onclick="DownloadAsync">Download PDF</button>
+            }
+        </div>
+
+        @if (_error != null)
+        {
+            <div class="error"><strong>Could not generate the PDF.</strong> @_error</div>
+        }
+
+        @switch (_tab)
+        {
+            case 0:
+                <div class="pages">
+                    @if (_pages.Count == 0 && _error == null)
+                    {
+                        <div class="placeholder">Generating…</div>
+                    }
+
+                    @foreach (var preview in _pages)
+                    {
+                        <figure class="page">
+                            <img src="@preview.Url" alt="@($"Page {preview.Number}")" width="@preview.Width" />
+                            <figcaption>Page @preview.Number</figcaption>
+                        </figure>
+                    }
+
+                    @if (_morePages > 0)
+                    {
+                        <div class="placeholder">and @_morePages more page@(_morePages == 1 ? "" : "s") — download the PDF to see them all</div>
+                    }
+                </div>
+                break;
+            case 1:
+                <pre class="code"><code>@Assets.Source(SourceFile)</code></pre>
+                break;
+            default:
+                <pre class="code"><code>@ExtraContent</code></pre>
+                break;
+        }
+    </div>
+</section>
+
+@code {
+    private const int MaxPreviewPages = 6;
+    private readonly List<PagePreview> _pages = new();
+    private byte[]? _pdf;
+    private string? _error;
+    private bool _busy;
+    private int _tab;
+    private int _morePages;
+    private long _milliseconds;
+
+    /// <summary>Builds the PDF; called on first render and on "Update preview".</summary>
+    [Parameter, EditorRequired] public Func<byte[]> Generate { get; set; } = default!;
+
+    /// <summary>The file in Samples/ whose code the Code tab shows.</summary>
+    [Parameter, EditorRequired] public string SourceFile { get; set; } = default!;
+
+    [Parameter] public string FileName { get; set; } = "freepdf-sample.pdf";
+
+    [Parameter] public RenderFragment? Options { get; set; }
+
+    [Parameter] public string? ExtraTitle { get; set; }
+
+    [Parameter] public string? ExtraContent { get; set; }
+
+    private string Tab(int index) => _tab == index ? "tab active" : "tab";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await GenerateAsync();
+        }
+    }
+
+    public async Task GenerateAsync()
+    {
+        _busy = true;
+        _error = null;
+        StateHasChanged();
+        await Task.Delay(1); // let the browser paint the busy state
+
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            _pdf = Generate();
+            _milliseconds = watch.ElapsedMilliseconds;
+            _pages.Clear();
+            using var doc = PdfFile.Load(_pdf);
+            var renderer = new SkiaPdfRenderer();
+            var count = Math.Min(doc.PageCount, MaxPreviewPages);
+            _morePages = doc.PageCount - count;
+            for (var i = 0; i < count; i++)
+            {
+                var page = doc.GetPage(i);
+                var png = renderer.RenderPageToBytes(page, new RenderOptions { Dpi = 110 });
+                var width = (int)Math.Round(page.Size.Width * 96 / 72.0 * 0.9);
+                _pages.Add(new PagePreview(i + 1, "data:image/png;base64," + Convert.ToBase64String(png), width));
+                StateHasChanged();
+                await Task.Delay(1);
+            }
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            _pages.Clear();
+            _pdf = null;
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DownloadAsync() => await JS.InvokeVoidAsync("freePdfDemo.download", FileName, _pdf);
+
+    private async Task OpenAsync() => await JS.InvokeVoidAsync("freePdfDemo.open", _pdf);
+
+    private sealed record PagePreview(int Number, string Url, int Width);
+}

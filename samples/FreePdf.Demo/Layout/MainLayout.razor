@@ -1,0 +1,36 @@
+@inherits LayoutComponentBase
+
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="">
+            <span class="brand-mark">F</span>
+            <span>FreePdf <small>demo</small></span>
+        </a>
+        <nav>
+            <div class="nav-group">Getting started</div>
+            <NavLink href="" Match="NavLinkMatch.All">Overview</NavLink>
+
+            <div class="nav-group">Business documents</div>
+            <NavLink href="invoice">Invoice</NavLink>
+            <NavLink href="e-invoice">E-invoice (ZUGFeRD)</NavLink>
+            <NavLink href="quotes-receipts">Quotes, receipts, credit notes</NavLink>
+            <NavLink href="letter">Letters &amp; DIN 5008</NavLink>
+
+            <div class="nav-group">Layout</div>
+            <NavLink href="text">Text &amp; fonts</NavLink>
+            <NavLink href="tables">Tables &amp; pagination</NavLink>
+            <NavLink href="layout">Rows, columns &amp; images</NavLink>
+            <NavLink href="barcodes">QR codes &amp; barcodes</NavLink>
+
+            <div class="nav-group">Reading PDFs</div>
+            <NavLink href="viewer">Open a PDF</NavLink>
+        </nav>
+        <div class="sidebar-foot">
+            <a href="https://github.com/dotnetappdev/pdffree">GitHub</a>
+            <span>Everything runs in your browser.</span>
+        </div>
+    </aside>
+    <main class="content">
+        @Body
+    </main>
+</div>

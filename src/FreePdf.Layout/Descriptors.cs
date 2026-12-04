@@ -46,7 +46,8 @@ namespace FreePdf.Layout
         /// <summary>Justifies lines (except the last line of each paragraph).</summary>
         public TextDescriptor Justify() => Align(TextAlignment.Justify);
 
-        internal TextDescriptor Align(TextAlignment alignment)
+        /// <summary>Sets the alignment from a value, such as one chosen at run time.</summary>
+        public TextDescriptor Align(TextAlignment alignment)
         {
             _element.Alignment = alignment;
             return this;
@@ -115,6 +116,9 @@ namespace FreePdf.Layout
 
         /// <summary>Justifies the paragraph.</summary>
         public TextSpanDescriptor Justify() => Paragraph(TextAlignment.Justify);
+
+        /// <summary>Sets the paragraph's alignment from a value, such as one chosen at run time.</summary>
+        public TextSpanDescriptor Align(TextAlignment alignment) => Paragraph(alignment);
 
         private TextSpanDescriptor Paragraph(TextAlignment alignment)
         {

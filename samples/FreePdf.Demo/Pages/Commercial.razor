@@ -1,0 +1,24 @@
+@page "/quotes-receipts"
+
+<PageHeader Title="Quotes, receipts and credit notes">
+    <code>Quote</code>, <code>Receipt</code> and <code>CreditNote</code> share the invoice's fluent API.
+    A quote has a validity date, a receipt counts the total as paid, and a credit note refers to the
+    invoice it corrects.
+</PageHeader>
+
+<DemoFrame Generate="() => CommercialSample.Build(_options)" SourceFile="CommercialSample.cs" FileName="document.pdf">
+    <Options>
+        <Field Label="Document">
+            <select @bind="_options.Kind">
+                <option>Quote</option>
+                <option>Receipt</option>
+                <option>Credit note</option>
+            </select>
+        </Field>
+        <Field Label="Accent colour"><input type="color" @bind="_options.Accent" /></Field>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly CommercialOptions _options = new();
+}

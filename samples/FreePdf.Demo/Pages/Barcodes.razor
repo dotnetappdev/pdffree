@@ -1,0 +1,27 @@
+@page "/barcodes"
+
+<PageHeader Title="QR codes and barcodes">
+    <code>QrCode(text)</code> and <code>Barcode(text)</code> draw codes as vector shapes, so they print
+    sharply at any size. The encoders are FreePdf's own: QR versions 1 to 40 with all four error correction
+    levels, and Code 128. <code>PaymentQr.Epc</code> builds the text of SEPA payment codes.
+</PageHeader>
+
+<DemoFrame Generate="() => BarcodeSample.Build(_options)" SourceFile="BarcodeSample.cs" FileName="codes.pdf">
+    <Options>
+        <Field Label="QR code text"><textarea rows="3" @bind="_options.QrText"></textarea></Field>
+        <Field Label="Error correction">
+            <select @bind="_options.Level">
+                @foreach (var l in Enum.GetValues<FreePdf.Layout.Barcodes.QrErrorCorrection>())
+                {
+                    <option value="@l">@l</option>
+                }
+            </select>
+        </Field>
+        <Field Label="Code 128 text"><input @bind="_options.BarcodeText" /></Field>
+        <Field Label="Colour"><input type="color" @bind="_options.Color" /></Field>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly BarcodeOptions _options = new();
+}

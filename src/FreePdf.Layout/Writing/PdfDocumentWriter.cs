@@ -24,7 +24,7 @@ namespace FreePdf.Layout.Writing
             var imageNumbers = new Dictionary<string, int>();
             var alphaNumbers = new Dictionary<string, int>();
             var pageNumbers = new List<int>();
-            using var hash = MD5.Create();
+            using var hash = new FreePdf.Internal.Md5();
 
             foreach (var page in pages)
             {

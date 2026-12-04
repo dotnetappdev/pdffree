@@ -1,0 +1,73 @@
+@page "/invoice"
+@inject Assets Assets
+
+<PageHeader Title="Invoice">
+    <code>Invoice.Create(…)</code> builds an invoice from parties, line items and settings. Totals are
+    calculated in <code>decimal</code>, rounded per line, with tax per rate after any discount. Change the
+    options or the lines and press <em>Update preview</em>.
+</PageHeader>
+
+@if (_ready)
+{
+<DemoFrame Generate="Build" SourceFile="InvoiceSample.cs" FileName="invoice.pdf">
+    <Options>
+        <Field Label="Language">
+            <select @bind="_options.Language">
+                <option value="en-GB">English (UK)</option>
+                <option value="en-US">English (US)</option>
+                <option value="de-DE">Deutsch</option>
+                <option value="fr-FR">Français</option>
+                <option value="es-ES">Español</option>
+            </select>
+        </Field>
+        <Field Label="Currency">
+            <select @bind="_options.Currency">
+                @foreach (var c in new[] { "GBP", "EUR", "USD", "CHF", "JPY", "SEK" })
+                {
+                    <option value="@c">@c</option>
+                }
+            </select>
+        </Field>
+        <Field Label="Tax rate %"><input type="number" step="0.5" @bind="_options.TaxRate" /></Field>
+        <Field Label="Discount %"><input type="number" step="1" @bind="_options.Discount" /></Field>
+        <Field Label="Accent colour"><input type="color" @bind="_options.Accent" /></Field>
+        <label class="check"><input type="checkbox" @bind="_options.PaymentQr" /> SEPA payment QR code (EUR only)</label>
+        <label class="check"><input type="checkbox" @bind="_useLogo" /> Logo</label>
+
+        <div class="lines">
+            <div class="lines-head"><span>Item</span><span>Qty</span><span>Price</span><span></span></div>
+            @foreach (var line in _options.Lines)
+            {
+                <div class="line">
+                    <input @bind="line.Description" />
+                    <input type="number" step="0.5" @bind="line.Quantity" />
+                    <input type="number" step="0.01" @bind="line.UnitPrice" />
+                    <button class="icon" title="Remove" @onclick="() => _options.Lines.Remove(line)">×</button>
+                </div>
+            }
+            <button class="btn small" @onclick="AddLine">Add line</button>
+        </div>
+    </Options>
+</DemoFrame>
+}
+
+@code {
+    private readonly InvoiceOptions _options = new();
+    private byte[]? _logo;
+    private bool _useLogo = true;
+    private bool _ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _logo = await Assets.GetAsync("img/logo.png");
+        _ready = true;
+    }
+
+    private byte[] Build()
+    {
+        _options.Logo = _useLogo ? _logo : null;
+        return InvoiceSample.Build(_options);
+    }
+
+    private void AddLine() => _options.Lines.Add(new InvoiceLine("New item", "", 1, "", 100m));
+}

@@ -1,0 +1,167 @@
+@page "/viewer"
+@using FreePdf.Parsing
+@using FreePdf.Skia
+
+<PageHeader Title="Open a PDF">
+    FreePdf reads PDFs with its own parser (objects, xref streams, encryption, fonts) and draws them with its
+    own renderer on SkiaSharp. Pick any PDF: it stays in your browser and is never uploaded.
+</PageHeader>
+
+<section class="demo">
+    <div class="options">
+        <Field Label="PDF file"><InputFile OnChange="LoadAsync" accept="application/pdf,.pdf" /></Field>
+        <Field Label="Password (if encrypted)"><input type="password" @bind="_password" /></Field>
+        <button class="btn" @onclick="LoadSampleAsync">Or load a sample e-invoice</button>
+
+        @if (_info.Count > 0)
+        {
+            <dl class="info">
+                @foreach (var (key, value) in _info)
+                {
+                    <dt>@key</dt>
+                    <dd>@value</dd>
+                }
+            </dl>
+        }
+    </div>
+
+    <div class="output">
+        <div class="tabs">
+            <button class="@(_tab == 0 ? "tab active" : "tab")" @onclick="() => _tab = 0">Pages</button>
+            <button class="@(_tab == 1 ? "tab active" : "tab")" @onclick="() => _tab = 1">Text</button>
+            <button class="@(_tab == 2 ? "tab active" : "tab")" @onclick="() => _tab = 2">Attachments (@_attachments.Count)</button>
+        </div>
+
+        @if (_error != null)
+        {
+            <div class="error">@_error</div>
+        }
+
+        @if (_tab == 0)
+        {
+            <div class="pages">
+                @if (_pages.Count == 0 && _error == null)
+                {
+                    <div class="placeholder">@(_busy ? "Reading…" : "Choose a PDF to see its pages.")</div>
+                }
+
+                @foreach (var (number, url, width) in _pages)
+                {
+                    <figure class="page"><img src="@url" width="@width" alt="@($"Page {number}")" /><figcaption>Page @number</figcaption></figure>
+                }
+            </div>
+        }
+        else if (_tab == 1)
+        {
+            <pre class="code"><code>@_text</code></pre>
+        }
+        else
+        {
+            @foreach (var (name, content) in _attachments)
+            {
+                <h3 class="attachment">@name</h3>
+                <pre class="code"><code>@content</code></pre>
+            }
+        }
+    </div>
+</section>
+
+@code {
+    private const int MaxPages = 12;
+    private readonly List<(int Number, string Url, int Width)> _pages = new();
+    private readonly List<(string Key, string Value)> _info = new();
+    private readonly List<(string Name, string Content)> _attachments = new();
+    private string _text = "";
+    private string? _password;
+    private string? _error;
+    private bool _busy;
+    private int _tab;
+
+    private async Task LoadAsync(InputFileChangeEventArgs e)
+    {
+        using var stream = e.File.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        await ShowAsync(e.File.Name, ms.ToArray());
+    }
+
+    private Task LoadSampleAsync() => ShowAsync("zugferd-invoice.pdf", EInvoiceSample.Build(new EInvoiceOptions()));
+
+    private async Task ShowAsync(string name, byte[] data)
+    {
+        _busy = true;
+        _error = null;
+        _pages.Clear();
+        _info.Clear();
+        _attachments.Clear();
+        _text = "";
+        StateHasChanged();
+        await Task.Delay(1);
+
+        try
+        {
+            using var doc = PdfFile.Load(data, new PdfLoadOptions { Password = string.IsNullOrEmpty(_password) ? null : _password });
+            var m = doc.Metadata;
+            _info.Add(("File", $"{name} ({data.Length / 1024.0:0.#} KB)"));
+            _info.Add(("Pages", doc.PageCount.ToString()));
+            _info.Add(("Page size", $"{doc.GetPage(0).Size.Width:0} × {doc.GetPage(0).Size.Height:0} pt"));
+            foreach (var (key, value) in new[] { ("Title", m.Title), ("Author", m.Author), ("Subject", m.Subject), ("Creator", m.Creator), ("Producer", m.Producer) })
+            {
+                if (!string.IsNullOrEmpty(value))
+                {
+                    _info.Add((key, value!));
+                }
+            }
+
+            ReadAttachments(data);
+
+            var text = new System.Text.StringBuilder();
+            for (var i = 0; i < doc.PageCount; i++)
+            {
+                text.Append("── Page ").Append(i + 1).Append(" ──\n").Append(doc.GetPage(i).ExtractText()).Append("\n\n");
+            }
+
+            _text = text.ToString();
+
+            var renderer = new SkiaPdfRenderer();
+            for (var i = 0; i < Math.Min(doc.PageCount, MaxPages); i++)
+            {
+                var page = doc.GetPage(i);
+                var png = renderer.RenderPageToBytes(page, new RenderOptions { Dpi = 110 });
+                _pages.Add((i + 1, "data:image/png;base64," + Convert.ToBase64String(png), (int)Math.Round(page.Size.Width * 96 / 72.0 * 0.9)));
+                StateHasChanged();
+                await Task.Delay(1);
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = ex is PdfPasswordException ? "This PDF is encrypted. Enter its password and choose it again." : "Could not read this PDF: " + ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void ReadAttachments(byte[] data)
+    {
+        var reader = PdfReader.Open(data, string.IsNullOrEmpty(_password) ? null : _password);
+        var names = reader.Catalog.GetDictionary("Names")?.GetDictionary("EmbeddedFiles")?.GetArray("Names");
+        if (names == null)
+        {
+            return;
+        }
+
+        for (var i = 0; i + 1 < names.Count; i += 2)
+        {
+            var spec = names[i + 1] as PdfDictionary;
+            var file = spec?.GetDictionary("EF")?.Get("F") as PdfStream;
+            var bytes = file?.GetData() ?? Array.Empty<byte>();
+            var name = (names[i] as PdfString)?.ToText() ?? "attachment";
+            var isText = bytes.Take(4096).All(b => b >= 9 && b != 0);
+            _attachments.Add((name, isText ? System.Text.Encoding.UTF8.GetString(bytes) : $"{bytes.Length} bytes of binary data"));
+        }
+
+        _info.Add(("Attachments", string.Join(", ", _attachments.Select(a => a.Name))));
+    }
+}

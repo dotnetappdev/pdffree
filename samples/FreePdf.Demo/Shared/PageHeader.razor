@@ -1,0 +1,11 @@
+<PageTitle>@Title · FreePdf</PageTitle>
+<header class="page-header">
+    <h1>@Title</h1>
+    <p>@ChildContent</p>
+</header>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

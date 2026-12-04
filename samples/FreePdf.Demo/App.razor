@@ -1,0 +1,13 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found · FreePdf</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <h1>Not found</h1>
+            <p>There is no sample at this address. Pick one from the list.</p>
+        </LayoutView>
+    </NotFound>
+</Router>
