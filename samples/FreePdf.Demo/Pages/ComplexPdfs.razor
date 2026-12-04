@@ -1,0 +1,53 @@
+@page "/complex-pdfs"
+@page "/complex-pdfs/{Key}"
+@using FreePdf.Demo.Samples
+@inject SampleAssets Files
+@inject NavigationManager Nav
+
+<PageHeader Title="Complex PDFs">
+    Ten real-world documents built with <code>FreePdf.Layout</code> alone. They include multi-page tables with repeating
+    headers, grids that flow across pages, charts drawn with boxes, tear-off stubs, labels on a fixed sheet, landscape
+    pages, page backgrounds, barcodes and QR codes, and blocks that are kept together. Pick one, change the brand
+    colour or the amount of data, and see the source in the <em>Code</em> tab.
+</PageHeader>
+
+<div class="scenario-picker">
+    @foreach (var s in Scenarios.All)
+    {
+        <button class="@(s == _scenario ? "scenario active" : "scenario")" @onclick="() => Show(s)">
+            <strong>@s.Title</strong>
+            <span>@s.Description</span>
+        </button>
+    }
+</div>
+
+@if (_ready)
+{
+    @* @key makes a new frame (and a fresh preview) whenever the scenario changes. *@
+    <DemoFrame @key="_scenario" Generate="() => _scenario.Build(_options)" SourceFile="@_scenario.SourceFile" FileName="@($"{_scenario.Key}.pdf")">
+        <Options>
+            <Field Label="Brand colour"><input type="color" @bind="_options.Accent" /></Field>
+            <Field Label="@($"Amount of data ({_options.Size} of 5)")"><input type="range" min="1" max="5" @bind="_options.Size" @bind:event="oninput" /></Field>
+        </Options>
+    </DemoFrame>
+}
+
+@code {
+    private readonly ScenarioOptions _options = new();
+    private Scenario _scenario = Scenarios.All[0];
+    private bool _ready;
+
+    [Parameter] public string? Key { get; set; }
+
+    private void Show(Scenario s) => Nav.NavigateTo($"complex-pdfs/{s.Key}");
+
+    protected override void OnParametersSet() =>
+        _scenario = Scenarios.All.FirstOrDefault(s => s.Key == Key) ?? Scenarios.All[0];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _options.Logo = await Files.GetAsync("img/logo.png");
+        _options.Photo = await Files.GetAsync("img/lamp.jpg");
+        _ready = true;
+    }
+}

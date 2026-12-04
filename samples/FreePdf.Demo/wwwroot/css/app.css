@@ -272,3 +272,11 @@ h2 { margin-top: 36px; font-size: 20px; }
     .options { width: 100%; position: static; }
 }
 h1:focus { outline: none; }
+
+/* Complex PDFs: the scenario picker */
+.scenario-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 0 0 20px; }
+.scenario { display: flex; flex-direction: column; justify-content: flex-start; text-align: left; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; color: inherit; }
+.scenario:hover { border-color: #93a8c4; }
+.scenario strong { display: block; color: #1f4e79; margin-bottom: 3px; }
+.scenario span { display: block; font-size: 12.5px; line-height: 1.4; color: #6b7280; }
+.scenario.active { border-color: #1f4e79; box-shadow: 0 0 0 2px #1f4e7933; background: #f5f8fc; }
