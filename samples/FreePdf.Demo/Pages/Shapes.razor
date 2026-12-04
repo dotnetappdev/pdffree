@@ -1,0 +1,23 @@
+@page "/shapes"
+@using FreePdf.Demo.Samples
+
+<PageHeader Title="Shapes and charts">
+    <code>container.Canvas(height, c =&gt; ...)</code> gives you a drawing surface for lines, rectangles (with rounded
+    corners), circles, ellipses, polygons, stars, arcs, pie and doughnut slices, Bézier paths and text. Each shape can
+    have a fill, a stroke, dashes, line caps and joins, and transparency. Page 1 shows every shape, and page 2 shows
+    pie, doughnut, line, area, gauge and radar charts built from them. Coordinates are in points from the top-left
+    corner, and angles are degrees clockwise from 12 o'clock.
+</PageHeader>
+
+<DemoFrame Generate="() => ShapesSample.Build(_options)" SourceFile="ShapesSample.cs" FileName="shapes.pdf">
+    <Options>
+        <Field Label="Colour"><input type="color" @bind="_options.Accent" /></Field>
+        <Field Label="@($"Outline ({_options.Stroke:0.#} pt)")"><input type="range" min="0.5" max="6" step="0.5" @bind="_options.Stroke" @bind:event="oninput" /></Field>
+        <label class="check"><input type="checkbox" @bind="_options.Dashed" /> Dashed outlines</label>
+        <label class="check"><input type="checkbox" @bind="_options.Transparent" /> Transparent fills</label>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly ShapesOptions _options = new();
+}

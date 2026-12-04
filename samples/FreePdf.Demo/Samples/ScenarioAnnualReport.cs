@@ -3,7 +3,7 @@ using FreePdf.Layout;
 
 namespace FreePdf.Demo.Samples;
 
-// An annual report: a full-colour cover page, then KPI tiles, a bar chart built from layout boxes,
+// An annual report: a full-colour cover page, then KPI tiles, a bar-and-line chart and a doughnut drawn on canvases,
 // two-column text and a financial table with subtotals. Two Page() sections give the cover its own
 // margins and colour. The company and figures are made up.
 public static class ScenarioAnnualReport
@@ -71,27 +71,64 @@ public static class ScenarioAnnualReport
                         }
                     });
 
-                    // A bar chart: each bar is a box whose height is proportional to the value.
-                    col.Item().Border(0.75, "#E5E7EB").Padding(12).Column(chart =>
+                    // Charts drawn on canvases: rounded bars with a margin line, and a doughnut of the segments.
+                    col.Item().Row(row =>
                     {
-                        chart.Item().PaddingBottom(8).Text("Quarterly revenue (£m)").Bold();
-                        const double chartHeight = 130;
-                        var max = quarters.Max(q => q.Item2);
-                        chart.Item().Row(row =>
+                        row.Spacing(10);
+                        row.RelativeItem(3).Border(0.75, "#E5E7EB").Padding(12).Column(chart =>
                         {
-                            row.Spacing(18);
-                            foreach (var (label, value) in quarters)
+                            chart.Item().PaddingBottom(6).Text("Quarterly revenue (£m) and operating margin").Bold();
+                            chart.Item().Canvas(140, c =>
                             {
-                                row.RelativeItem().Column(bar =>
+                                const double bottom = 16, top = 14;
+                                var plot = c.Height - top - bottom;
+                                var slot = c.Width / quarters.Length;
+                                var margins = new[] { 14.0, 15.5, 16.8, 19.2 };
+                                var linePoints = new List<(double X, double Y)>();
+                                for (var i = 0; i < quarters.Length; i++)
                                 {
-                                    bar.Item().Height(chartHeight).AlignBottom().Column(b =>
-                                    {
-                                        b.Item().AlignCenter().Text(value.ToString("0.0", Gb)).FontSize(8).Bold();
-                                        b.Item().Height(chartHeight * value / max - 14).Background(o.Accent);
-                                    });
-                                    bar.Item().BorderTop(1, "#9CA3AF").PaddingTop(3).AlignCenter().Text(label).FontSize(8).FontColor("#6B7280");
-                                });
-                            }
+                                    var (label, value) = quarters[i];
+                                    var h = plot * value / 30;
+                                    var x = slot * i + slot * 0.2;
+                                    // A bar with only its top corners rounded: a path of lines and arcs.
+                                    double w = slot * 0.6, r = 4, baseY = c.Height - bottom, topY = baseY - h;
+                                    c.Path(p => p.MoveTo(x, baseY).LineTo(x, topY + r)
+                                        .ArcTo(x + r, topY + r, r, 270, 90).LineTo(x + w - r, topY)
+                                        .ArcTo(x + w - r, topY + r, r, 0, 90).LineTo(x + w, baseY).Close()).Fill(o.Accent);
+                                    c.Text(x + slot * 0.3, c.Height - bottom - h - 2, value.ToString("0.0", Gb), TextAnchor.BottomCenter).FontSize(8).Bold();
+                                    c.Text(x + slot * 0.3, c.Height - bottom + 3, label, TextAnchor.TopCenter).FontSize(8).FontColor("#6B7280");
+                                    linePoints.Add((x + slot * 0.3, top + plot * (1 - margins[i] / 25)));
+                                }
+
+                                c.Line(0, c.Height - bottom, c.Width, c.Height - bottom).Stroke("#9CA3AF", 0.75);
+                                c.Polyline(linePoints).Stroke("#F59E0B", 2).Join(LineJoin.Round);
+                                foreach (var (x, y) in linePoints)
+                                {
+                                    c.Circle(x, y, 3).Fill("#FFFFFF").Stroke("#F59E0B", 1.5);
+                                }
+
+                                c.Line(0, 4, 14, 4).Stroke("#F59E0B", 2);
+                                c.Text(18, 4, "Operating margin, 14% to 19%", TextAnchor.MiddleLeft).FontSize(7).FontColor("#B45309");
+                            });
+                        });
+                        row.RelativeItem(2).Border(0.75, "#E5E7EB").Padding(12).Column(chart =>
+                        {
+                            chart.Item().PaddingBottom(6).Text("Revenue by segment").Bold();
+                            chart.Item().Canvas(140, c =>
+                            {
+                                var colors = new[] { o.Accent, "#3B82F6", "#93C5FD", "#F59E0B", "#10B981", "#A78BFA", "#F472B6", "#94A3B8" };
+                                var total = segments.Sum(s => s.Item2);
+                                double cx = c.Width / 2, cy = c.Height / 2, angle = 0;
+                                for (var i = 0; i < segments.Length; i++)
+                                {
+                                    var sweep = 360 * segments[i].Item2 / total;
+                                    c.RingSegment(cx, cy, 64, 38, angle, sweep).Fill(colors[i % colors.Length]).Stroke("#FFFFFF", 1.5);
+                                    angle += sweep;
+                                }
+
+                                c.Text(cx, cy - 6, $"£{total:0.0}m", TextAnchor.Center).FontSize(12).Bold();
+                                c.Text(cx, cy + 9, "revenue", TextAnchor.Center).FontSize(7).FontColor("#6B7280");
+                            });
                         });
                     });
 

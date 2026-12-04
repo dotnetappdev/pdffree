@@ -27,7 +27,7 @@ dotnet add package FreePdf --prerelease
 | `FreePdf.Core` | netstandard2.0, net462, net8.0, net10.0 | API and abstractions only (`PdfDocument`, `PdfPage`, `IPdfRenderer`, `IPdfEngine`); no dependencies |
 | `FreePdf.Parsing` | netstandard2.0, net462, net8.0, net10.0 | The PDF reader: objects, filters, encryption, fonts, content streams, text extraction. Fully managed; no SkiaSharp |
 | `FreePdf.Skia` | netstandard2.0, net462, net8.0, net10.0 | `FreePdfEngine` (draws pages with SkiaSharp), `SkiaPdfRenderer` (PNG/JPEG/WebP/`SKBitmap`), `SkiaPdfWriter` (images to PDF) |
-| `FreePdf.Layout` | netstandard2.0, net462, net8.0, net10.0 | Create PDFs from code with a fluent layout API: text, columns, rows, tables, images, headers, footers, page numbers |
+| `FreePdf.Layout` | netstandard2.0, net462, net8.0, net10.0 | Create PDFs from code with a fluent layout API: text, columns, rows, tables, images, shapes and charts, headers, footers, page numbers |
 | `FreePdf.Documents` | netstandard2.0, net462, net8.0, net10.0 | Fluent invoices, quotes, credit notes, receipts and letters (including DIN 5008), built on `FreePdf.Layout` |
 | `FreePdf.AspNetCore` | net8.0, net10.0 | `AddFreePdf()`, `MapFreePdf()` page-image endpoints, `<pdf-page>` tag helper |
 | `FreePdf.Blazor` | net8.0, net10.0 | `<PdfViewer>` component (a Razor class library) |
@@ -56,7 +56,7 @@ PdfConverter.ImagesToPdf(new[] { "scan1.png", "scan2.png" }, "scans.pdf");
 
 ## Creating PDFs
 
-`FreePdf.Layout` describes a document as nested containers, and FreePdf lays it out and splits it into pages. Every container holds one thing. Decorators such as `Padding`, `Background`, `Border` and `AlignRight` return a new container for their content. `Text`, `Column`, `Row`, `Table`, `Image` and `LineHorizontal` fill a container.
+`FreePdf.Layout` describes a document as nested containers, and FreePdf lays it out and splits it into pages. Every container holds one thing. Decorators such as `Padding`, `Background`, `Border` and `AlignRight` return a new container for their content. `Text`, `Column`, `Row`, `Table`, `Image`, `Canvas` and `LineHorizontal` fill a container.
 
 ```csharp
 using FreePdf.Layout;
@@ -138,6 +138,48 @@ PDF/A mode writes the XMP metadata (kept in step with the document info) and an 
 
 ![QR codes and barcodes in the demo](docs/images/demo-barcodes.png)
 
+### Shapes and charts
+
+`Canvas` gives you a drawing surface inside the layout. `Canvas(height, ...)` makes it as wide as its container; `Canvas(width, height, ...)` gives it a fixed size. Coordinates are in points from the canvas's top-left corner, and angles are degrees clockwise from 12 o'clock. A canvas moves to the next page if it doesn't fit, but it is never split.
+
+```csharp
+col.Item().Canvas(160, c =>
+{
+    // A doughnut chart: one ring segment per value, starting at 12 o'clock.
+    double angle = 0;
+    foreach (var (value, colour) in new[] { (46.0, "#1E88E5"), (21.0, "#43A047"), (33.0, "#FB8C00") })
+    {
+        var sweep = 360 * value / 100;
+        c.RingSegment(80, 80, 70, 40, angle, sweep).Fill(colour).Stroke("#FFFFFF", 1.5);
+        angle += sweep;
+    }
+    c.Text(80, 80, "12.4k", TextAnchor.Center).FontSize(14).Bold();
+
+    // A line chart with a translucent area underneath (8-digit hex = transparency).
+    var points = new[] { (180.0, 120.0), (230.0, 90.0), (280.0, 100.0), (330.0, 40.0) };
+    c.Polygon(points.Append((330, 150)).Append((180, 150))).Fill("#1E88E533");
+    c.Polyline(points).Stroke("#1E88E5", 2.5).Join(LineJoin.Round);
+    foreach (var (x, y) in points) c.Circle(x, y, 3).Fill("#FFFFFF").Stroke("#1E88E5", 1.5);
+});
+```
+
+| Shape | Method |
+|---|---|
+| Line, polyline, polygon | `Line(x1, y1, x2, y2)`, `Polyline(points)`, `Polygon(points)` |
+| Rectangle, rounded rectangle | `Rectangle(x, y, width, height, cornerRadius)` |
+| Circle, ellipse | `Circle(cx, cy, r)`, `Ellipse(cx, cy, rx, ry)` |
+| Triangle, hexagon, any regular polygon | `RegularPolygon(cx, cy, r, sides, rotation)` |
+| Star | `Star(cx, cy, outerRadius, innerRadius, points)` |
+| Arc, pie slice, doughnut slice or ring | `Arc(...)`, `Pie(...)`, `RingSegment(...)` |
+| Anything else | `Path(p => p.MoveTo(...).LineTo(...).CurveTo(...).QuadraticCurveTo(...).ArcTo(...).Close())` |
+| Labels and images | `Text(x, y, text, anchor)` (styled like any text), `Image(bytes, x, y, width, height)` |
+
+Every shape takes `Fill(colour)` and `Stroke(colour, width)`, plus `Dashed(dash, gap)`, `Cap(LineCap.Round)`, `Join(LineJoin.Round)` and `EvenOdd()`. `EvenOdd()` turns an inner shape into a hole. A shape with no style is outlined in black.
+
+The demo's [Shapes and charts](https://dotnetappdev.github.io/pdffree/shapes) page has every shape. It also has pie, doughnut, line, area, gauge and radar charts built from them; the source is [`ShapesSample.cs`](samples/FreePdf.Demo/Samples/ShapesSample.cs).
+
+![Every canvas shape, and pie, doughnut, line, gauge and radar charts drawn with them](docs/images/shapes-and-charts.png)
+
 ## Complex PDFs
 
 `FreePdf.Layout` handles real-world documents, not just simple pages. The demo's [Complex PDFs](https://dotnetappdev.github.io/pdffree/complex-pdfs) page has ten of them. Each one has its own sample file, and you can change its brand colour and how much data it holds.
@@ -147,7 +189,7 @@ PDF/A mode writes the XMP metadata (kept in step with the document info) and an 
 | Document | What it shows | Source |
 |---|---|---|
 | Bank statement | A transactions table that runs over several pages with a running balance, column headings and a letterhead that repeat on every page, a summary panel, and "Page x of y" | [`ScenarioBankStatement.cs`](samples/FreePdf.Demo/Samples/ScenarioBankStatement.cs) |
-| Annual report | A cover page with no margins and a page colour (two `Page()` sections), KPI tiles, a bar chart built from boxes, two-column justified text, and a table with subtotals | [`ScenarioAnnualReport.cs`](samples/FreePdf.Demo/Samples/ScenarioAnnualReport.cs) |
+| Annual report | A cover page with no margins and a page colour (two `Page()` sections), KPI tiles, a bar-and-line chart and a doughnut chart drawn on canvases, two-column justified text, and a table with subtotals | [`ScenarioAnnualReport.cs`](samples/FreePdf.Demo/Samples/ScenarioAnnualReport.cs) |
 | Product catalogue | A three-column grid of cards that flows across pages, with photos scaled to fit, "NEW" badges, stock status, Code 128 SKUs and QR links | [`ScenarioCatalogue.cs`](samples/FreePdf.Demo/Samples/ScenarioCatalogue.cs) |
 | Event tickets | Three tickets per page, a tear-off stub behind a dashed vertical line, a QR code for the gate, and `KeepTogether` so a ticket never splits | [`ScenarioTickets.cs`](samples/FreePdf.Demo/Samples/ScenarioTickets.cs) |
 | Shipping labels | Four labels on each A4 sheet, sized in millimetres so exactly two rows fit, with a service band, a routing box and a tracking barcode | [`ScenarioShippingLabels.cs`](samples/FreePdf.Demo/Samples/ScenarioShippingLabels.cs) |
@@ -425,7 +467,7 @@ The examples:
 - business documents: invoices, e-invoices (with the embedded `factur-x.xml`), quotes, receipts, credit notes and DIN 5008 letters;
 - English letters: a payment reminder, job offer, complaint reply, rent increase notice and reference in British English, and an American business letter;
 - government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a German fee notice with a SEPA QR code;
-- layout: text and fonts, tables and pagination, rows, columns and images, and QR codes and barcodes;
+- layout: text and fonts, tables and pagination, rows, columns and images, QR codes and barcodes, and shapes and charts;
 - complex PDFs: a bank statement, annual report, product catalogue, event tickets, shipping labels, certificates, a payslip, a lab report, a contract and a rota calendar;
 - a PDF viewer that opens any file and shows its pages, text, metadata and attachments.
 
@@ -442,6 +484,7 @@ The screenshots below are for this README only; they were taken from the running
 | ![Overview](docs/images/demo-overview.png) | ![DIN 5008 letter](docs/images/demo-letter.png) |
 | ![Rows, columns and images](docs/images/demo-layout.png) | ![Open a PDF](docs/images/demo-viewer.png) |
 | ![Text and fonts](docs/images/demo-text.png) | ![Tables that split across pages](docs/images/demo-tables.png) |
+| ![Shapes and charts](docs/images/demo-shapes.png) | ![Complex PDFs](docs/images/demo-complex-pdfs.png) |
 
 ## Verification
 

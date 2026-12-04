@@ -336,6 +336,27 @@ namespace FreePdf.Layout
         public static LineDescriptor LineVertical(this IContainer container, double thickness = 1, Unit unit = Unit.Point) =>
             new LineDescriptor(Slot(container).Set(new LineElement(true, thickness.NonNegative(unit, nameof(thickness)))));
 
+        /// <summary>
+        /// A drawing surface as wide as the container and <paramref name="height"/> tall, for shapes, charts and diagrams.
+        /// See <see cref="CanvasDescriptor"/> for the shapes. Like a picture, a canvas is never split across pages.
+        /// </summary>
+        /// <example><code>col.Item().Canvas(120, c => c.Circle(60, 60, 50).Fill("#1E88E5"));</code></example>
+        /// <param name="container">The container to fill.</param>
+        /// <param name="height">The canvas height.</param>
+        /// <param name="draw">Draws the shapes. <see cref="CanvasDescriptor.Width"/> tells it how wide the canvas turned out.</param>
+        /// <param name="unit">The unit of <paramref name="height"/>.</param>
+        public static void Canvas(this IContainer container, double height, Action<CanvasDescriptor> draw, Unit unit = Unit.Point) =>
+            Slot(container).Set(new CanvasElement(null, height.NonNegative(unit, nameof(height)), draw ?? throw new ArgumentNullException(nameof(draw))));
+
+        /// <summary>A drawing surface of a fixed size, for shapes, charts and diagrams. See <see cref="CanvasDescriptor"/>.</summary>
+        /// <param name="container">The container to fill.</param>
+        /// <param name="width">The canvas width; it shrinks if the container is narrower.</param>
+        /// <param name="height">The canvas height.</param>
+        /// <param name="draw">Draws the shapes.</param>
+        /// <param name="unit">The unit of <paramref name="width"/> and <paramref name="height"/>.</param>
+        public static void Canvas(this IContainer container, double width, double height, Action<CanvasDescriptor> draw, Unit unit = Unit.Point) =>
+            Slot(container).Set(new CanvasElement(width.NonNegative(unit, nameof(width)), height.NonNegative(unit, nameof(height)), draw ?? throw new ArgumentNullException(nameof(draw))));
+
         internal static Container Slot(IContainer container) =>
             container as Container ?? throw new ArgumentException("Use containers provided by FreePdf.Layout.", nameof(container));
 

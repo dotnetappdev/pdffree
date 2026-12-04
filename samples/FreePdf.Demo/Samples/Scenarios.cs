@@ -8,7 +8,7 @@ public static class Scenarios
     public static IReadOnlyList<Scenario> All { get; } = new Scenario[]
     {
         new("bank-statement", "Bank statement", "Multi-page transactions with a running balance, credits in green, a summary panel and a header that repeats on every page.", "ScenarioBankStatement.cs", ScenarioBankStatement.Build),
-        new("annual-report", "Annual report", "A full-colour cover, KPI tiles, a bar chart made from layout boxes, two-column text and a financial table with subtotals.", "ScenarioAnnualReport.cs", ScenarioAnnualReport.Build),
+        new("annual-report", "Annual report", "A full-colour cover, KPI tiles, a bar-and-line chart and a doughnut chart, two-column text and a financial table with subtotals.", "ScenarioAnnualReport.cs", ScenarioAnnualReport.Build),
         new("catalogue", "Product catalogue", "A three-column grid of product cards with photos, prices, Code 128 SKUs and QR links that flows across pages.", "ScenarioCatalogue.cs", ScenarioCatalogue.Build),
         new("tickets", "Event tickets", "Three tickets per page with a tear-off stub, a dashed cut line and a QR code for the gate.", "ScenarioTickets.cs", ScenarioTickets.Build),
         new("shipping-labels", "Shipping labels", "Four labels per A4 sheet with a service band, a large routing code and a Code 128 tracking barcode.", "ScenarioShippingLabels.cs", ScenarioShippingLabels.Build),
