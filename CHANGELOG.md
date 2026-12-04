@@ -4,8 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [0.1.0] - Unreleased
 
+### Fixed
+- Demo: `dotnet run` (Development environment) failed at startup because a singleton depended on the scoped `HttpClient`.
+
 ### Added
 - `net10.0` builds of every package, alongside `netstandard2.0`, `net462` and `net8.0` (`FreePdf.AspNetCore` and `FreePdf.Blazor`: `net8.0` and `net10.0`). The repository now builds with the .NET 10 SDK.
+- Demo: an *English letters* page with a payment reminder, job offer, complaint reply, rent increase notice and reference in British English, and an American business letter on US Letter paper. More screenshots in the README.
 - Blazor tests: moved to NUnit and an in-repo test renderer built on ASP.NET Core's own `Renderer`, replacing bUnit and its AngleSharp dependency.
 - Samples: they now use the FreePdf NuGet packages rather than the projects in `src/` (`samples/build-local-packages.sh` / `.ps1` packs the current sources), have their own `samples/FreePdf.Samples.sln`, and include an ASP.NET Web Forms site on .NET Framework 4.8 (`samples/FreePdf.WebForms`).
 - `FreePdf.Core`: `PdfDocument`, `PdfPage`, `PdfSize`, `PdfColor`, `PdfMetadata`, `RenderOptions`, `PdfLoadOptions`, `IPdfRenderer`, and the `IPdfEngine` engine abstraction.

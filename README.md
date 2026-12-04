@@ -172,6 +172,10 @@ DocumentTotals totals = invoice.CalculateTotals();   // the same figures the PDF
 
 `samples/FreePdf.Samples` generates an example of each (see [Samples and demos](#samples-and-demos) for how to run it).
 
+| | |
+|---|---|
+| ![A quote with its own accent colour](docs/images/demo-quotes-receipts.png) | ![A standard business letter](docs/images/demo-letter-standard.png) |
+
 ### Payment QR codes
 
 ```csharp
@@ -204,6 +208,39 @@ string xml = invoice.ToCiiXml();                   // the CII XML on its own
 The XML passes the official Factur-X 1.09 XSDs and the EN 16931 schematron with no errors or warnings; see [Verification](#verification). XRechnung (the German public-sector CIUS) and Peppol UBL are not produced.
 
 ![The e-invoice sample](docs/images/demo-e-invoice.png)
+
+### English letters
+
+British letters use A4, `en-GB` dates ("18 January 2027") and *Yours sincerely* or *Yours faithfully*. American letters use US Letter paper, `en-US` dates ("June 7, 2027"), a colon after the salutation and *Sincerely*.
+
+```csharp
+Letter.Create()
+    .From(s => s.Name("Northwind Studio Ltd").Address("12 Harbour Road", "Bristol BS1 5TT").Phone("0117 496 0123"))
+    .To(r => r.Name("Ms Dana Whitfield").Address("Contoso Pharmaceuticals", "400 Science Park", "Cambridge CB4 0WS"))
+    .Date(new DateTime(2027, 1, 18)).Culture("en-GB")
+    .Reference("Invoice", "INV-2026-0042")
+    .Subject("Reminder: invoice INV-2026-0042 is overdue")
+    .Salutation("Dear Ms Whitfield,")
+    .Paragraph("According to our records, the invoice below has not yet been paid.")
+    .Summary(s => s.Title("Amount outstanding").Row("Invoice INV-2026-0042", "£6,182.40")
+        .Row("Paid on account", "−£1,000.00").Total("Balance due", "£5,182.40"))
+    .Callout("Please pay by 1 February 2027", "Sort code 12-34-56, account 12345678.", "#B42318")
+    .Closing("Yours sincerely,")
+    .Signatory("Sam Patel", "Credit Controller")
+    .GeneratePdf();
+
+// American English: US Letter paper and US dates.
+Letter.Create().Culture("en-US").Theme(t => t.PageSize(PageSize.Letter)) /* ... */ .Closing("Sincerely,");
+```
+
+The demo's [English letters](https://dotnetappdev.github.io/pdffree/english-letters) page has six of them. Five are British: a payment reminder, a job offer, a reply to a complaint, a rent increase notice and a reference ("To whom it may concern"). The sixth is an American business letter. The source is in [`EnglishLetterSample.cs`](samples/FreePdf.Demo/Samples/EnglishLetterSample.cs).
+
+![A payment reminder in British English](docs/images/demo-english-letters.png)
+
+| | |
+|---|---|
+| ![A job offer with its main terms in a summary panel](docs/images/demo-english-job-offer.png) | ![An American business letter on US Letter paper](docs/images/demo-english-us-letter.png) |
+| ![A reply to a customer complaint](docs/images/demo-english-complaint.png) | ![A rent increase notice](docs/images/demo-english-rent-increase.png) |
 
 ### Official and government letters
 
@@ -365,6 +402,7 @@ It builds on any OS (`dotnet build` uses the .NET Framework reference assemblies
 
 The examples:
 - business documents: invoices, e-invoices (with the embedded `factur-x.xml`), quotes, receipts, credit notes and DIN 5008 letters;
+- English letters: a payment reminder, job offer, complaint reply, rent increase notice and reference in British English, and an American business letter;
 - government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a German fee notice with a SEPA QR code;
 - layout: text and fonts, tables and pagination, rows, columns and images, and QR codes and barcodes;
 - a PDF viewer that opens any file and shows its pages, text, metadata and attachments.
@@ -381,6 +419,7 @@ The screenshots below are for this README only; they were taken from the running
 |---|---|
 | ![Overview](docs/images/demo-overview.png) | ![DIN 5008 letter](docs/images/demo-letter.png) |
 | ![Rows, columns and images](docs/images/demo-layout.png) | ![Open a PDF](docs/images/demo-viewer.png) |
+| ![Text and fonts](docs/images/demo-text.png) | ![Tables that split across pages](docs/images/demo-tables.png) |
 
 ## Verification
 

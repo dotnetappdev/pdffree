@@ -1,0 +1,32 @@
+@page "/english-letters"
+@using FreePdf.Demo.Samples
+
+<PageHeader Title="English letters">
+    Everyday letters built with <code>Letter.Create()</code>: a payment reminder, a job offer, a reply to a complaint,
+    a rent increase notice and a reference in British English on A4, and a business letter in American English on
+    US Letter paper. Dates follow the culture (<code>en-GB</code> or <code>en-US</code>), and each letter uses the
+    closing that goes with it: <em>Yours sincerely</em>, <em>Yours faithfully</em> or <em>Sincerely</em>.
+    All the organisations are made up.
+</PageHeader>
+
+<DemoFrame Generate="() => EnglishLetterSample.Build(_options)" SourceFile="EnglishLetterSample.cs" FileName="english-letter.pdf">
+    <Options>
+        <Field Label="Letter">
+            <select @bind="_options.Template">
+                <option value="@EnglishLetterTemplate.PaymentReminder">Payment reminder (UK)</option>
+                <option value="@EnglishLetterTemplate.JobOffer">Job offer (UK)</option>
+                <option value="@EnglishLetterTemplate.ComplaintResponse">Reply to a complaint (UK)</option>
+                <option value="@EnglishLetterTemplate.RentIncrease">Rent increase notice (UK)</option>
+                <option value="@EnglishLetterTemplate.Reference">Reference (UK)</option>
+                <option value="@EnglishLetterTemplate.UsBusinessLetter">Business letter (US Letter)</option>
+            </select>
+        </Field>
+        <Field Label="Recipient"><input @bind="_options.Recipient" /></Field>
+        <Field Label="Signed by"><input @bind="_options.Signatory" /></Field>
+        <label class="check"><input type="checkbox" @bind="_options.PageNumbers" /> Page numbers</label>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly EnglishLetterOptions _options = new();
+}
