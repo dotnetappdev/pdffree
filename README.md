@@ -337,6 +337,33 @@ The demo has four examples: a council tax bill, a US tax notice on Letter paper,
 
 ![Government letters in the demo](docs/images/demo-government.png)
 
+### Medical letters
+
+The same blocks make healthcare letters: a `CONFIDENTIAL` marking on every page, a summary of the patient's figures, a medicines table, safety-netting advice in a red callout and a copy to the patient:
+
+```csharp
+Letter.Create()
+    .From(s => s.Name("Riverside General Hospital").Address("Diabetes Outpatients", "Ashford Vale AV2 9RG"))
+    .To(r => r.Name("Dr Priya Raman").Address("Northgate Medical Practice", "Ashford Vale AV1 3NP"))
+    .Reference("Hospital no.", "RGH 0457 2291")
+    .Subject("Re: Mrs Eleanor Hughes, born 3 May 1961")
+    .Marking("CONFIDENTIAL: PATIENT INFORMATION", "#B42318")
+    .Summary(s => s.Title("Seen today").Row("HbA1c", "58 mmol/mol").Row("Blood pressure", "142/86 mmHg"))
+    .Heading("Medication changes")
+    .Body(c => c.Table(/* medicine, dose, change */))
+    .Callout("Advice given to the patient", "Call 999 if you have chest pain or become more breathless.", "#B42318")
+    .Signatory("Dr Marcus Bell", "Consultant in Diabetes and Endocrinology")
+    .CarbonCopy("Mrs Eleanor Hughes (patient)")
+    .Theme(t => t.Font(FontManager.Sans, 14))                              // large print
+    .GeneratePdf();
+```
+
+The demo has five: a clinic letter to the GP, a discharge summary, an urgent GP referral, an appointment letter with a tear-off reply slip (barcode and QR code), and a results letter for the patient with an HbA1c trend chart drawn on a `Canvas`. Each can be printed in large print. The hospital, practice and patient are made up, and the clinical content is not medical advice.
+
+![Medical letters: a clinic letter, a discharge summary, a results letter with a chart and an appointment letter](docs/images/medical-letters.png)
+
+![The Medical letters page of the demo, showing the results letter](docs/images/demo-medical-letters.png)
+
 ## What the engine supports
 
 | Area | Supported |
@@ -468,6 +495,7 @@ It builds on any OS (`dotnet build` uses the .NET Framework reference assemblies
 The examples:
 - business documents: invoices, e-invoices (with the embedded `factur-x.xml`), quotes, receipts, credit notes and DIN 5008 letters;
 - English letters: a payment reminder, job offer, complaint reply, rent increase notice and reference in British English, and an American business letter;
+- medical letters: a clinic letter to a GP, a discharge summary, an urgent referral, an appointment letter with a reply slip and a blood results letter with a trend chart, each in normal or large print;
 - government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a German fee notice with a SEPA QR code;
 - layout: text and fonts, tables and pagination, rows, columns and images, QR codes and barcodes, and shapes and charts;
 - complex PDFs: a bank statement, annual report, product catalogue, event tickets, shipping labels, certificates, a payslip, a lab report, a contract and a rota calendar;

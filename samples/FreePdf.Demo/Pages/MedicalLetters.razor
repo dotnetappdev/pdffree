@@ -1,0 +1,34 @@
+@page "/medical-letters"
+@using FreePdf.Demo.Samples
+
+<PageHeader Title="Medical letters">
+    Healthcare letters built with <code>Letter.Create()</code>: a consultant's clinic letter to a GP, a hospital discharge
+    summary, an urgent GP referral, an appointment letter with a tear-off reply slip, and a blood results letter
+    written for the patient, with a trend chart drawn on a <code>Canvas</code>. They use a
+    <code>CONFIDENTIAL</code> marking on every page, medicine tables that repeat their header across pages, callouts for
+    safety-netting advice, and a copy list. <em>Large print</em> switches the theme to 14 pt for patients who ask for it.
+    The hospital, practice, clinicians and patient are made up, and the clinical content is not medical advice.
+</PageHeader>
+
+<DemoFrame Generate="() => MedicalLetterSample.Build(_options)" SourceFile="MedicalLetterSample.cs" FileName="medical-letter.pdf">
+    <Options>
+        <Field Label="Letter">
+            <select @bind="_options.Template">
+                <option value="@MedicalTemplate.ClinicLetter">Clinic letter to the GP</option>
+                <option value="@MedicalTemplate.DischargeSummary">Discharge summary</option>
+                <option value="@MedicalTemplate.Referral">Urgent referral from the GP</option>
+                <option value="@MedicalTemplate.Appointment">Appointment letter with reply slip</option>
+                <option value="@MedicalTemplate.TestResults">Blood test results with chart</option>
+            </select>
+        </Field>
+        <Field Label="Patient"><input @bind="_options.Patient" /></Field>
+        <Field Label="Hospital number"><input @bind="_options.HospitalNumber" /></Field>
+        <label class="check"><input type="checkbox" @bind="_options.Confidential" /> Confidential marking on every page</label>
+        <label class="check"><input type="checkbox" @bind="_options.CopyToPatient" /> Copy to the patient (cc)</label>
+        <label class="check"><input type="checkbox" @bind="_options.LargePrint" /> Large print (14 pt)</label>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly MedicalLetterOptions _options = new();
+}
