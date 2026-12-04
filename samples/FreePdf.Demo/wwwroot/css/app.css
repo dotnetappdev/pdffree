@@ -246,6 +246,30 @@ h2 { margin-top: 36px; font-size: 20px; }
     border-radius: 0;
 }
 
+/* The Source code tab: a row of "where to use it" tabs, then one block per file. */
+.source { padding: 14px 16px 18px; }
+.subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.subtab {
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted);
+    cursor: pointer;
+}
+.subtab:hover { border-color: var(--accent); color: var(--accent); }
+.subtab.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.source-intro { margin: 4px 2px 14px; font-size: 14px; color: var(--muted); max-width: 900px; }
+.source-file { margin-bottom: 16px; border: 1px solid #1e293b; border-radius: 8px; overflow: hidden; }
+.source-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; background: #1e293b; color: #e2e8f0; }
+.source-head .file-name { font-family: var(--mono); font-size: 13px; }
+.source-head .lang { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #334155; color: #cbd5e1; }
+.source-head .btn.small { align-self: center; }
+.source-file .code { max-height: 60vh; }
+.source-note { margin: 0; padding: 8px 14px; font-size: 13px; background: #fff8e6; color: #6b4e00; border-top: 1px solid #f3e2b3; }
+
 .content > .code { border-radius: var(--radius); max-width: 900px; margin: 10px 0; }
 
 .error { margin: 14px; padding: 12px 14px; border-radius: 8px; background: #fdecea; color: #8a1c13; }

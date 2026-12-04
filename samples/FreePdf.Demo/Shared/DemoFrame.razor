@@ -1,6 +1,7 @@
 @*
     One sample: options on the left, then tabs with the preview (pages drawn by FreePdf's own
-    renderer), the sample's source code, and any extra output such as e-invoice XML.
+    renderer), the source code (the document plus how to use it from a console app, ASP.NET Core,
+    Razor Pages and MVC, Blazor, Web Forms and plain HTML), and any extra output such as e-invoice XML.
 *@
 @using FreePdf.Skia
 @inject IJSRuntime JS
@@ -17,7 +18,7 @@
     <div class="output">
         <div class="tabs">
             <button class="@Tab(0)" @onclick="() => _tab = 0">Preview</button>
-            <button class="@Tab(1)" @onclick="() => _tab = 1">Code</button>
+            <button class="@Tab(1)" @onclick="() => _tab = 1">Source code</button>
             @if (ExtraTitle != null)
             {
                 <button class="@Tab(2)" @onclick="() => _tab = 2">@ExtraTitle</button>
@@ -61,7 +62,35 @@
                 </div>
                 break;
             case 1:
-                <pre class="code"><code>@SampleAssets.Source(SourceFile)</code></pre>
+                var snippets = Snippets;
+                var current = snippets[Math.Min(_snippet, snippets.Count - 1)];
+                <div class="source">
+                    <div class="subtabs" role="tablist" aria-label="Where to use it">
+                        @for (var i = 0; i < snippets.Count; i++)
+                        {
+                            var index = i;
+                            <button role="tab" aria-selected="@(index == _snippet ? "true" : "false")"
+                                    class="@(index == _snippet ? "subtab active" : "subtab")" @onclick="() => _snippet = index">@snippets[index].Title</button>
+                        }
+                    </div>
+                    <p class="source-intro">@current.Intro</p>
+                    @foreach (var file in current.Files)
+                    {
+                        <div class="source-file">
+                            <div class="source-head">
+                                <span class="file-name">@file.Name</span>
+                                <span class="lang">@file.Language</span>
+                                <span class="spacer"></span>
+                                <button class="btn small" @onclick="() => CopyAsync(file)">@(_copied == file ? "Copied" : "Copy")</button>
+                            </div>
+                            <pre class="code"><code>@file.Code</code></pre>
+                            @if (file.Note != null)
+                            {
+                                <p class="source-note">@file.Note</p>
+                            }
+                        </div>
+                    }
+                </div>
                 break;
             default:
                 <pre class="code"><code>@ExtraContent</code></pre>
@@ -77,13 +106,16 @@
     private string? _error;
     private bool _busy;
     private int _tab;
+    private int _snippet;
+    private IReadOnlyList<SnippetTab>? _snippets;
+    private SnippetFile? _copied;
     private int _morePages;
     private long _milliseconds;
 
     /// <summary>Builds the PDF; called on first render and on "Update preview".</summary>
     [Parameter, EditorRequired] public Func<byte[]> Generate { get; set; } = default!;
 
-    /// <summary>The file in Samples/ whose code the Code tab shows.</summary>
+    /// <summary>The file in Samples/ that the Source code tab shows, with integration examples built from it.</summary>
     [Parameter, EditorRequired] public string SourceFile { get; set; } = default!;
 
     [Parameter] public string FileName { get; set; } = "freepdf-sample.pdf";
@@ -93,6 +125,14 @@
     [Parameter] public string? ExtraTitle { get; set; }
 
     [Parameter] public string? ExtraContent { get; set; }
+
+    private IReadOnlyList<SnippetTab> Snippets => _snippets ??= IntegrationSnippets.For(SourceFile, FileName);
+
+    private async Task CopyAsync(SnippetFile file)
+    {
+        await JS.InvokeVoidAsync("freePdfDemo.copy", file.Code);
+        _copied = file;
+    }
 
     private string Tab(int index) => _tab == index ? "tab active" : "tab";
 

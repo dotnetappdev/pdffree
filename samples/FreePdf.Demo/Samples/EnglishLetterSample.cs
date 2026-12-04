@@ -167,8 +167,8 @@ public static class EnglishLetterSample
     // "Ms Dana Whitfield" -> "Ms Whitfield"; a name without a title is used as given.
     private static string Surname(string name)
     {
-        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var parts = name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         var titles = new[] { "Mr", "Mrs", "Ms", "Miss", "Mx", "Dr", "Prof" };
-        return parts.Length >= 3 && titles.Contains(parts[0].TrimEnd('.')) ? $"{parts[0]} {parts[^1]}" : name;
+        return parts.Length >= 3 && titles.Contains(parts[0].TrimEnd('.')) ? $"{parts[0]} {parts[parts.Length - 1]}" : name;
     }
 }

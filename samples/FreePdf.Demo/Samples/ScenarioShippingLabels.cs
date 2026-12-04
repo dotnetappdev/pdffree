@@ -34,8 +34,9 @@ public static class ScenarioShippingLabels
                 page.Content().Column(col =>
                 {
                     col.Spacing(8, Unit.Millimetre);
-                    foreach (var pair in labels.Chunk(2))
+                    for (var start = 0; start < labels.Count; start += 2)
                     {
+                        var pair = labels.Skip(start).Take(2).ToList(); // two labels a row
                         col.Item().Row(row =>
                         {
                             row.Spacing(8, Unit.Millimetre);
@@ -83,7 +84,7 @@ public static class ScenarioShippingLabels
                                 });
                             }
 
-                            if (pair.Length == 1)
+                            if (pair.Count == 1)
                             {
                                 row.RelativeItem();
                             }

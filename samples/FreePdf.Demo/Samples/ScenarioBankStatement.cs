@@ -85,7 +85,7 @@ public static class ScenarioBankStatement
                         row.RelativeItem().Background("#F3F4F6").Padding(10).Column(c =>
                         {
                             c.Spacing(3);
-                            Summary(c, "Statement period", $"{rows[0].Date.ToString("d MMM", Gb)} – {rows[^1].Date.ToString("d MMM yyyy", Gb)}");
+                            Summary(c, "Statement period", $"{rows[0].Date.ToString("d MMM", Gb)} – {rows[rows.Count - 1].Date.ToString("d MMM yyyy", Gb)}");
                             Summary(c, "Opening balance", opening.ToString("C", Gb));
                             Summary(c, "Money in", paidIn.ToString("C", Gb), "#15803D");
                             Summary(c, "Money out", paidOut.ToString("C", Gb), "#B91C1C");

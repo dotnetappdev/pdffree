@@ -38,8 +38,9 @@ public static class ScenarioCatalogue
                 page.Content().Column(col =>
                 {
                     col.Spacing(10);
-                    foreach (var chunk in products.Chunk(3))
+                    for (var start = 0; start < products.Count; start += 3)
                     {
+                        var chunk = products.Skip(start).Take(3).ToList(); // three cards a row
                         col.Item().Row(row =>
                         {
                             row.Spacing(10);
@@ -72,7 +73,7 @@ public static class ScenarioCatalogue
                             }
 
                             // Keep the grid aligned on the last, shorter row.
-                            for (var i = chunk.Length; i < 3; i++)
+                            for (var i = chunk.Count; i < 3; i++)
                             {
                                 row.RelativeItem();
                             }
