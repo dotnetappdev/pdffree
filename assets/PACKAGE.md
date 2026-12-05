@@ -31,10 +31,11 @@ byte[] pdf = Invoice.Create("INV-0042")
 | `FreePdf.Skia` | The renderer, built on SkiaSharp |
 | `FreePdf.Layout` | Fluent layout API for creating PDFs, with shapes and charts on a canvas, PDF/A and password protection (AES-256) |
 | `FreePdf.Documents` | Invoices, e-invoices, quotes, receipts, credit notes, purchase orders and letters |
-| `FreePdf.AspNetCore` | ASP.NET Core integration |
-| `FreePdf.Blazor` | `<PdfViewer>` component |
+| `FreePdf.AspNetCore` | ASP.NET Core integration: page endpoints and the `<pdf-viewer>` and `<pdf-page>` tag helpers for Razor Pages and MVC |
+| `FreePdf.Blazor` | `<PdfViewer>` component (server and WebAssembly) |
+| `FreePdf.WinForms` | `PdfViewer` Windows Forms control and `PdfPage.ToBitmap()` |
 
-Targets: netstandard2.0, net462, net8.0 and net10.0 (ASP.NET Core and Blazor: net8.0 and net10.0). The net462 and netstandard2.0 builds run on .NET Framework 4.6.2+, including ASP.NET Web Forms and MVC 5.
+Targets: netstandard2.0, net462, net8.0 and net10.0 (ASP.NET Core and Blazor: net8.0 and net10.0; WinForms: net462, net8.0-windows and net10.0-windows). The net462 and netstandard2.0 builds run on .NET Framework 4.6.2+, including ASP.NET Web Forms and MVC 5.
 
 ## Links
 

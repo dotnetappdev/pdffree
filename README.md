@@ -29,10 +29,11 @@ dotnet add package FreePdf --prerelease
 | `FreePdf.Skia` | netstandard2.0, net462, net8.0, net10.0 | `FreePdfEngine` (draws pages with SkiaSharp), `SkiaPdfRenderer` (PNG/JPEG/WebP/`SKBitmap`), `SkiaPdfWriter` (images to PDF) |
 | `FreePdf.Layout` | netstandard2.0, net462, net8.0, net10.0 | Create PDFs from code with a fluent layout API: text, columns, rows, tables, images, shapes and charts, headers, footers, page numbers |
 | `FreePdf.Documents` | netstandard2.0, net462, net8.0, net10.0 | Fluent invoices, quotes, credit notes, receipts and letters (including DIN 5008), built on `FreePdf.Layout` |
-| `FreePdf.AspNetCore` | net8.0, net10.0 | `AddFreePdf()`, `MapFreePdf()` page-image endpoints, `<pdf-page>` tag helper |
-| `FreePdf.Blazor` | net8.0, net10.0 | `<PdfViewer>` component (a Razor class library) |
+| `FreePdf.AspNetCore` | net8.0, net10.0 | `AddFreePdf()`, `MapFreePdf()` page-image endpoints, and tag helpers for Razor Pages and MVC: `<pdf-viewer>` (scrolling viewer with page and zoom controls) and `<pdf-page>` (one page as an image) |
+| `FreePdf.Blazor` | net8.0, net10.0 | `<PdfViewer>` component (a Razor class library), for server and WebAssembly apps |
+| `FreePdf.WinForms` | net462, net8.0-windows, net10.0-windows | `PdfViewer` Windows Forms control (scrolling, zoom, printing, password prompt) and `PdfPage.ToBitmap()` |
 
-**Which framework gets which build:** .NET 10 apps get `net10.0`, .NET 8 and 9 apps get `net8.0`, and .NET Framework 4.6.2–4.8.1 apps get `net462`. That covers ASP.NET Web Forms, MVC 5, WinForms, WPF and console apps on .NET Framework. Other `netstandard2.0` platforms, such as Mono and Unity, get `netstandard2.0`. `FreePdf.AspNetCore` and `FreePdf.Blazor` need ASP.NET Core, so they are .NET 8 and 10 only. On Web Forms, use `FreePdf` directly, as [`samples/FreePdf.WebForms`](samples/FreePdf.WebForms) does.
+**Which framework gets which build:** .NET 10 apps get `net10.0`, .NET 8 and 9 apps get `net8.0`, and .NET Framework 4.6.2–4.8.1 apps get `net462`. That covers ASP.NET Web Forms, MVC 5, WinForms, WPF and console apps on .NET Framework. Other `netstandard2.0` platforms, such as Mono and Unity, get `netstandard2.0`. `FreePdf.AspNetCore` and `FreePdf.Blazor` need ASP.NET Core, so they are .NET 8 and 10 only. `FreePdf.WinForms` runs on Windows, on .NET Framework 4.6.2+ and .NET 8 and 10. On Web Forms, use `FreePdf` directly, as [`samples/FreePdf.WebForms`](samples/FreePdf.WebForms) does.
 
 ## Quick start
 
@@ -436,8 +437,20 @@ app.MapFreePdf();   // GET /pdf/{id}/info  and  GET /pdf/{id}/page/{n}?dpi=144&f
 
 ```cshtml
 @addTagHelper *, FreePdf.AspNetCore
-<pdf-page doc-id="annual-report" page="0" dpi="144" />
+
+<pdf-viewer doc-id="annual-report" />                                  @* every page, scrolling, with page and zoom controls *@
+<pdf-viewer doc-id="annual-report" mode="single" zoom="fit-page" height="600px" download-url="/files/annual-report.pdf" />
+<pdf-page doc-id="annual-report" page="0" dpi="144" />                 @* just one page, as an <img> *@
 ```
+
+`<pdf-viewer>` works the same in Razor Pages and MVC views:
+- **Controls:** a toolbar with previous and next, a page number box, zoom (fit width, fit page, 25% to 400%), a continuous or single-page switch and an optional Download link. It also takes the arrow keys.
+- **Loading:** pages load from the endpoints above as they scroll into view, at the resolution of the screen (sharp on high-DPI displays, up to `MaxDpi`). It works without other scripts or libraries.
+- **Script and styles:** `MapFreePdf()` serves the viewer's script and stylesheet (`/pdf/_viewer/viewer.js` and `viewer.css`), and the first viewer on a page links them.
+- **Scripting:** each viewer raises `freepdf:load` and `freepdf:pagechange` events. `FreePdfViewer.init(element)` returns `goTo`, `next`, `previous` and `setZoom`.
+- **Attributes:** `page` (0-based), `zoom` (`fit-width`, `fit-page` or a number), `mode` (`continuous` or `single`), `toolbar`, `height`, `format` and `include-assets="false"` (when your layout links the files itself).
+
+[`samples/FreePdf.Web`](samples/FreePdf.Web) shows both: a Razor Page and an MVC view.
 
 Implement `IPdfSourceProvider` to load PDFs from a database or blob storage, and to check that the current user may see them. Unknown ids return 404. Unreadable PDFs return 422.
 
@@ -452,9 +465,34 @@ builder.Services.AddFreePdfBlazor();
 <PdfViewer Data="@pdfBytes" @bind-PageIndex="page" @bind-Zoom="zoom" OnLoaded="n => pageCount = n" />
 ```
 
-`PdfViewer` renders on the server, so use Blazor Server, Interactive Server, or static SSR. For WebAssembly apps, call the `MapFreePdf()` endpoints on your server. The engine itself is managed code; running it in the browser through SkiaSharp's WebAssembly assets is not tested yet.
+`PdfViewer` works in every render mode:
+- **Server (Blazor Server, Interactive Server, static SSR):** pages are rendered on the server.
+- **WebAssembly:** pages are rendered in the browser. Add `SkiaSharp.NativeAssets.WebAssembly` and install the `wasm-tools` workload, as [the demo site](samples/FreePdf.Demo) does. Its *Open a PDF* page has a *Viewer component* tab running `<PdfViewer>` in WebAssembly.
+- **Alternative for WebAssembly:** show pages from your server's `MapFreePdf()` endpoints instead, to keep the download small.
 
 To serve a generated PDF from ASP.NET Core, return `Results.File(pdf, "application/pdf", "invoice.pdf")`. To preview one in Blazor, pass the bytes to `<PdfViewer Data="@pdf" />`.
+
+## Windows Forms
+
+```csharp
+using FreePdf.WinForms;
+
+var viewer = new PdfViewer { Dock = DockStyle.Fill };
+form.Controls.Add(viewer);
+viewer.Open("report.pdf");                 // or Open(stream), Open(bytes, password), or set viewer.Document
+viewer.PageIndexChanged += (s, e) => status.Text = $"Page {viewer.PageIndex + 1} of {viewer.PageCount}";
+```
+
+`PdfViewer` (in `FreePdf.WinForms`) is a Windows Forms control. It shows up in the Visual Studio toolbox and works on .NET Framework 4.6.2+ and .NET 8 and 10.
+
+- **Layout and zoom:** all pages one under another or one at a time. Fit width, fit page, or any zoom from 10% to 800%, with sharp pages on high-DPI screens.
+- **Navigation:** a toolbar for pages, zoom and printing, which you can add buttons to through `viewer.Toolbar`. The mouse wheel scrolls, Ctrl+wheel zooms and you can drag the pages. Page Up/Down, Home/End, the arrow keys, Ctrl+plus/minus, Ctrl+0, Ctrl+C (copy the page's text) and Ctrl+P also work.
+- **Rendering:** pages render on background threads and recently viewed ones are cached, so long documents scroll smoothly. Very high zooms are rendered smaller and stretched rather than using unbounded memory.
+- **Printing:** `Print()` opens the print dialog, with page ranges and the current page. `CreatePrintDocument()` gives a `PrintDocument` for a `PrintPreviewDialog`. Each page is fitted to the paper and turned to landscape when it is wider than tall.
+- **Passwords:** encrypted PDFs raise `PasswordRequired`, or the viewer asks the user itself.
+- **Bitmaps:** `page.ToBitmap(dpi)` renders any page to a `System.Drawing.Bitmap`, for a `PictureBox` or saving to a file.
+
+[`samples/FreePdf.WinFormsViewer`](samples/FreePdf.WinFormsViewer) is a small viewer app built on it. It opens files from the menu, by drag and drop or from the command line, has print preview, and opens generated samples, one of them password-protected.
 
 ## Bring your own engine
 
@@ -475,6 +513,8 @@ The demos are separate **apps** in `samples/`. They are not part of any package,
 | [`samples/FreePdf.Demo`](samples/FreePdf.Demo) | The [live demo site](https://dotnetappdev.github.io/pdffree/) (Blazor WebAssembly) | .NET 10 |
 | [`samples/FreePdf.Samples`](samples/FreePdf.Samples) | Console app that writes an invoice, quote, receipt, DIN 5008 letter and layout showcase | .NET 10 |
 | [`samples/FreePdf.WebForms`](samples/FreePdf.WebForms) | ASP.NET Web Forms page that previews (`.ashx` handler) and downloads a generated invoice | .NET Framework 4.8 |
+| [`samples/FreePdf.Web`](samples/FreePdf.Web) | ASP.NET Core site with `<pdf-viewer>` on a Razor Page and in an MVC view | .NET 10 |
+| [`samples/FreePdf.WinFormsViewer`](samples/FreePdf.WinFormsViewer) | Windows Forms PDF viewer app built on the `PdfViewer` control | .NET 10 (Windows) |
 
 ### 1. Get the packages
 
@@ -506,6 +546,19 @@ dotnet run
 
 ```bash
 dotnet run --project samples/FreePdf.Samples -- out
+```
+
+**ASP.NET Core (Razor Pages and MVC).** Open the URL it prints. `/` is the Razor Page and `/documents/report` is the MVC view:
+
+```bash
+cd samples/FreePdf.Web
+dotnet run
+```
+
+**Windows Forms viewer** (Windows only). It opens a generated invoice. You can also pass a PDF to open:
+
+```bash
+dotnet run --project samples/FreePdf.WinFormsViewer -- path/to/file.pdf
 ```
 
 **Web Forms** (Windows only, since it needs .NET Framework 4.8 and IIS Express). Build it, then serve the project folder and open http://localhost:8080/Default.aspx:

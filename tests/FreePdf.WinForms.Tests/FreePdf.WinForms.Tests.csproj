@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NUnit tests for the Windows Forms viewer. Windows Forms only runs on Windows, so elsewhere this project builds
+    (to catch compile errors) but is not a test project, and `dotnet test` skips it. The viewer's layout logic is
+    tested on every platform in FreePdf.Tests (ViewerLayoutTests).
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-windows;net8.0-windows;net48</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IsTestProject Condition="'$(OS)' != 'Windows_NT'">false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FreePdf.WinForms\FreePdf.WinForms.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+/* FreePdf viewer for <pdf-viewer> (FreePdf.AspNetCore). Override any of these in your own stylesheet. */
+.freepdf-viewer { display: flex; flex-direction: column; height: 80vh; border: 1px solid #d0d4d9; border-radius: 6px; overflow: hidden; background: #525659; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.freepdf-viewer__toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #f6f7f8; border-bottom: 1px solid #d0d4d9; color: #222; flex-wrap: wrap; }
+.freepdf-viewer__button { min-width: 32px; height: 30px; padding: 0 10px; border: 1px solid #c4c9cf; border-radius: 5px; background: #fff; color: #222; font: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.freepdf-viewer__button:hover:not(:disabled) { background: #eef1f4; }
+.freepdf-viewer__button:disabled { opacity: .45; cursor: default; }
+.freepdf-viewer__page-number { width: 56px; height: 30px; padding: 0 4px; border: 1px solid #c4c9cf; border-radius: 5px; text-align: center; font: inherit; }
+.freepdf-viewer__zoom { height: 30px; border: 1px solid #c4c9cf; border-radius: 5px; font: inherit; background: #fff; }
+.freepdf-viewer__count { color: #555; }
+.freepdf-viewer__sep { width: 1px; height: 22px; background: #d0d4d9; margin: 0 4px; }
+.freepdf-viewer__download { margin-left: auto; }
+.freepdf-viewer__pages { position: relative; flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; outline: none; }
+.freepdf-viewer__pages:focus-visible { box-shadow: inset 0 0 0 2px #4c8bf5; }
+.freepdf-viewer__pages .freepdf-viewer__page { flex: none; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.freepdf-viewer__pages .freepdf-viewer__page[hidden] { display: none; }
+.freepdf-viewer__pages .freepdf-viewer__page img { display: block; width: 100%; height: 100%; }
+.freepdf-viewer__error { margin: auto; padding: 16px 20px; background: #fff; color: #b00020; border-radius: 6px; }

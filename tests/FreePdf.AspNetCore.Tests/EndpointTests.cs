@@ -106,6 +106,20 @@ namespace FreePdf.AspNetCore.Tests
             (await response.Content.ReadAsStringAsync()).Should().Contain("Unreadable PDF");
         }
 
+        [Theory]
+        [InlineData("viewer.js", "text/javascript", "FreePdfViewer")]
+        [InlineData("viewer.css", "text/css", ".freepdf-viewer")]
+        public async Task ViewerAssets_AreServed(string file, string contentType, string expected)
+        {
+            var response = await _client.GetAsync("/pdf/_viewer/" + file + "?v=1");
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.Content.Headers.ContentType!.MediaType.Should().Be(contentType);
+            response.Headers.CacheControl!.ToString().Should().Contain("immutable", "the URL carries the package version");
+            (await response.Content.ReadAsStringAsync()).Should().Contain(expected);
+
+            (await _client.GetAsync("/pdf/_viewer/other.js")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        }
+
         private sealed class InMemorySource : IPdfSourceProvider
         {
             private readonly IReadOnlyDictionary<string, byte[]> _files;

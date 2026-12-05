@@ -14,6 +14,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Demo: every PDF is in English. The e-invoice is now from an Irish company (EUR, 23% VAT, English labels), the German fee notice is replaced by an English licence fee notice in the same window-envelope layout, the invoice's language menu offers UK and US English only, and the Unicode line on the text page uses English words. Amounts and decimals in the tables, annual report and shipping labels no longer follow the visitor's browser language (a German browser showed "52,05 €" for "£52.05").
 
 ### Added
+- `FreePdf.WinForms`, a new package with a `PdfViewer` Windows Forms control for .NET Framework 4.6.2+, .NET 8 and .NET 10:
+  - **Layout and zoom:** continuous or single-page view, zoom with fit width and fit page, and a toolbar.
+  - **Navigation:** keyboard, mouse-wheel, Ctrl+wheel and drag.
+  - **Rendering:** pages render in the background with a page cache, and stay sharp on high-DPI screens.
+  - **Printing and text:** printing with page ranges, a `PrintDocument` for print preview, and copying a page's text.
+  - **Passwords:** encrypted PDFs raise a `PasswordRequired` event or prompt the user.
+  - **Bitmaps:** `PdfPage.ToBitmap(dpi)` renders a page to a `System.Drawing.Bitmap`.
+  - **Sample:** `samples/FreePdf.WinFormsViewer`.
+- `FreePdf.AspNetCore`: a `<pdf-viewer>` tag helper for Razor Pages and MVC. It shows every page in a scrolling area with page and zoom controls (fit width, fit page, 25% to 400%), continuous or single-page view and an optional Download link. Page images load as they scroll into view at the screen's resolution. `MapFreePdf()` serves its script and stylesheet, which have no dependencies. Sample: `samples/FreePdf.Web`, with a Razor Page and an MVC view.
+- Demo: the *Open a PDF* page has a *Viewer component* tab running FreePdf.Blazor's `<PdfViewer>` in WebAssembly.
 - `FreePdf.Layout`: password protection. `DocumentDescriptor.Encrypt(userPassword, ownerPassword, permissions, algorithm)` encrypts the PDF with the standard security handler, using AES-256 (revision 6, the default) or AES-128 (revision 4). Strings and streams are encrypted, attachments included. `PdfPermissions` sets what readers with the user password may do. A null owner password gives a random one, so the restrictions cannot be lifted. `Invoice`, `Quote`, `Receipt`, `CreditNote`, `PurchaseOrder` and `Letter` have `.Encrypt(...)` too. It cannot be combined with PDF/A or e-invoices. The demo has a *Password protection* page.
 - `FreePdf.Documents`: a list of lines in one call on every document type. `Items(IEnumerable<LineItem>)`, `Items(params LineItem[])` and `Items(source, row => new LineItem(...))` sit next to the existing `Item(...)`; `LineItem` has description, detail, quantity, unit, unit price, tax rate, discount and unit code, checked like the fluent line.
 - `FreePdf.Documents`: `PurchaseOrder`, with `From`, `Supplier`, `DeliverTo` and `DeliverBy`, in all four label languages. The demo's quotes page has a 14-line purchase order, and its invoice, quote, receipt, credit note and e-invoice samples build their lines from lists.

@@ -1,0 +1,10 @@
+@model string
+@{ ViewData["Title"] = "MVC view"; }
+
+<h1>A report in an MVC view</h1>
+<p>
+    The same tag helper in a controller's view, one page at a time and fitted to the page:
+    <code>&lt;pdf-viewer doc-id="@Model" mode="single" zoom="fit-page" /&gt;</code>. Page 3 is landscape.
+</p>
+
+<pdf-viewer doc-id="@Model" mode="single" zoom="fit-page" height="75vh" download-url="@($"/files/{Model}.pdf")" />

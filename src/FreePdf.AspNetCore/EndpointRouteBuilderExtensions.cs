@@ -19,6 +19,7 @@ namespace FreePdf.AspNetCore
         /// <list type="bullet">
         /// <item><c>GET {prefix}/{id}/info</c>: JSON with page count, page sizes and metadata.</item>
         /// <item><c>GET {prefix}/{id}/page/{page}?dpi=144&amp;format=png|jpeg|webp</c>: one page as an image (page is 0-based).</item>
+        /// <item><c>GET {prefix}/_viewer/viewer.js</c> and <c>viewer.css</c>: the script and styles of the <c>&lt;pdf-viewer&gt;</c> tag helper.</item>
         /// </list>
         /// PDFs are found through the registered <see cref="IPdfSourceProvider"/>.
         /// </summary>
@@ -31,6 +32,21 @@ namespace FreePdf.AspNetCore
 
             var options = endpoints.ServiceProvider.GetRequiredService<IOptions<FreePdfOptions>>().Value;
             var group = endpoints.MapGroup(options.EndpointPrefix);
+
+            group.MapGet("/_viewer/{file}", (string file, HttpContext http) =>
+            {
+                var asset = ViewerAssets.Get(file);
+                if (asset is null)
+                {
+                    return Results.NotFound();
+                }
+
+                var (content, contentType) = asset.Value;
+
+                // The tag helper links to ?v={package version}, so a new version is a new URL.
+                http.Response.Headers.CacheControl = http.Request.Query.ContainsKey("v") ? "public, max-age=31536000, immutable" : "public, max-age=3600";
+                return Results.Bytes(content, contentType);
+            });
 
             group.MapGet("/{id}/info", async (string id, HttpContext http) =>
             {

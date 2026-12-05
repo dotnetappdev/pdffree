@@ -19,6 +19,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
     <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" />
     <PackageReference Include="FreePdf" />
+    <PackageReference Include="FreePdf.Blazor" />
   </ItemGroup>
 
   <!-- The sample sources are shown on the site exactly as they run. -->

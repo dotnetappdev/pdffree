@@ -1,0 +1,10 @@
+@page
+@{ ViewData["Title"] = "Razor Page"; }
+
+<h1>An invoice in a Razor Page</h1>
+<p>
+    <code>&lt;pdf-viewer doc-id="invoice" download-url="/files/invoice.pdf" /&gt;</code> shows every page with page and
+    zoom controls. Scroll, use the toolbar, or click the pages and use the arrow keys.
+</p>
+
+<pdf-viewer doc-id="invoice" height="75vh" download-url="/files/invoice.pdf" />

@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <!-- The WinForms viewer's layout has no UI code, so it is tested here on every platform. -->
+    <Compile Include="..\..\src\FreePdf.WinForms\ViewerLayout.cs" Link="WinForms\ViewerLayout.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures\*.pdf" CopyToOutputDirectory="PreserveNewest" />

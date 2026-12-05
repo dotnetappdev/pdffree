@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-windows;net8.0-windows;net462</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Builds (but cannot run) on Linux and macOS, so the whole solution builds everywhere. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Description>Windows Forms PDF viewer control built on FreePdf: continuous or single-page view, zoom and fit modes, background rendering, keyboard and mouse navigation, printing, text copy and password prompts. Also PdfPage.ToBitmap() for System.Drawing.</Description>
+    <PackageTags>$(PackageTags);winforms;windows-forms;pdf-viewer-control</PackageTags>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FreePdf\FreePdf.csproj" />
+    <InternalsVisibleTo Include="FreePdf.WinForms.Tests" />
+  </ItemGroup>
+</Project>

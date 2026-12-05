@@ -7,8 +7,8 @@ namespace FreePdf.Blazor
 {
     /// <summary>
     /// Shows one page of a PDF at a time with page and zoom controls.
-    /// Pages are rendered with the registered <see cref="IPdfRenderer"/> and sent to the browser as PNG data URIs,
-    /// so it needs a server render mode for now (see the README for WebAssembly).
+    /// Pages are rendered with the registered <see cref="IPdfRenderer"/> and shown as PNG data URIs: on the server
+    /// in server render modes, or in the browser with WebAssembly (add SkiaSharp.NativeAssets.WebAssembly).
     /// </summary>
     public partial class PdfViewer
     {

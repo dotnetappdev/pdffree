@@ -1,8 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
-    <Description>ASP.NET Core integration for FreePdf: DI registration, page-image endpoints and a Razor tag helper for Razor Pages/MVC.</Description>
+    <Description>ASP.NET Core integration for FreePdf: DI registration, page-image endpoints and Razor tag helpers for Razor Pages/MVC: &lt;pdf-viewer&gt; (a scrolling viewer with page and zoom controls) and &lt;pdf-page&gt; (one page as an image).</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Served by MapFreePdf() at {prefix}/_viewer/viewer.js and viewer.css for the <pdf-viewer> tag helper. -->
+    <EmbeddedResource Include="Viewer\viewer.js" LogicalName="FreePdf.AspNetCore.viewer.js" />
+    <EmbeddedResource Include="Viewer\viewer.css" LogicalName="FreePdf.AspNetCore.viewer.css" />
+  </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\FreePdf\FreePdf.csproj" />

@@ -1,6 +1,7 @@
 @page "/viewer"
 @using FreePdf.Parsing
 @using FreePdf.Skia
+@using FreePdf.Blazor
 
 <PageHeader Title="Open a PDF">
     FreePdf reads PDFs with its own parser (objects, xref streams, encryption, fonts) and draws them with its
@@ -28,6 +29,7 @@
     <div class="output">
         <div class="tabs">
             <button class="@(_tab == 0 ? "tab active" : "tab")" @onclick="() => _tab = 0">Pages</button>
+            <button class="@(_tab == 3 ? "tab active" : "tab")" @onclick="() => _tab = 3">Viewer component</button>
             <button class="@(_tab == 1 ? "tab active" : "tab")" @onclick="() => _tab = 1">Text</button>
             <button class="@(_tab == 2 ? "tab active" : "tab")" @onclick="() => _tab = 2">Attachments (@_attachments.Count)</button>
         </div>
@@ -50,6 +52,22 @@
                     <figure class="page"><img src="@url" width="@width" alt="@($"Page {number}")" /><figcaption>Page @number</figcaption></figure>
                 }
             </div>
+        }
+        else if (_tab == 3)
+        {
+            @* FreePdf.Blazor's viewer component, running here in WebAssembly. *@
+            <p class="source-intro">
+                <code>&lt;PdfViewer Data="@@pdf" Password="@@password" @@bind-PageIndex="page" @@bind-Zoom="zoom" /&gt;</code>
+                from the FreePdf.Blazor package: one page at a time with page and zoom controls.
+            </p>
+            @if (_data != null)
+            {
+                <PdfViewer Data="_data" Password="@(string.IsNullOrEmpty(_password) ? null : _password)" @bind-PageIndex="_viewerPage" @bind-Zoom="_viewerZoom" CssClass="demo-viewer" />
+            }
+            else
+            {
+                <div class="placeholder">Choose a PDF to see it in the viewer component.</div>
+            }
         }
         else if (_tab == 1)
         {
@@ -76,6 +94,9 @@
     private string? _error;
     private bool _busy;
     private int _tab;
+    private byte[]? _data;
+    private int _viewerPage;
+    private double _viewerZoom = 1;
 
     private async Task LoadAsync(InputFileChangeEventArgs e)
     {
@@ -95,6 +116,8 @@
         _info.Clear();
         _attachments.Clear();
         _text = "";
+        _data = data;
+        _viewerPage = 0;
         StateHasChanged();
         await Task.Delay(1);
 
