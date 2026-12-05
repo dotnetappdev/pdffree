@@ -117,4 +117,22 @@ Document.Create(doc => doc
     }))
     .GeneratePdf(Path.Combine(folder, "layout-showcase.pdf"));
 
+// 6. A password-protected PDF: AES-256, opened with "staff-2026"; readers may print it but not copy or change it.
+//    The owner password ("hr-owner") lifts those restrictions. Invoices, quotes and letters take .Encrypt(...) too.
+Document.Create(doc => doc
+    .Title("Salary review 2027")
+    .Encrypt("staff-2026", "hr-owner", PdfPermissions.Print | PdfPermissions.PrintHighQuality)
+    .Page(page =>
+    {
+        page.Size(PageSize.A4).Margin(2, Unit.Centimetre);
+        page.Content().Column(col =>
+        {
+            col.Spacing(8);
+            col.Item().Text("Salary review 2027").FontSize(20).Bold();
+            col.Item().Text("Confidential: open with the password sent to you separately.").FontColor("#B91C1C");
+            col.Item().Text("Your new salary from 1 April 2027 is £48,500 a year.");
+        });
+    }))
+    .GeneratePdf(Path.Combine(folder, "protected.pdf"));
+
 Console.WriteLine($"Wrote samples to {Path.GetFullPath(folder)}");

@@ -17,7 +17,12 @@ namespace FreePdf.Layout.Writing
 
         public static void Write(DocumentDescriptor document, List<PageLayout> pages, Stream stream)
         {
-            var output = new PdfOutput(stream);
+            if (document.Encryption != null && document.Conformance != null)
+            {
+                throw new DocumentLayoutException("PDF/A does not allow encryption; use either PdfA() or Encrypt(), not both.");
+            }
+
+            var output = new PdfOutput(stream, document.Encryption == null ? null : new PdfEncryptor(document.Encryption));
             var resources = new DocumentResources();
             var pagesNumber = output.Reserve();
             var fontNumbers = new Dictionary<string, int>();

@@ -54,6 +54,7 @@ namespace FreePdf.Documents
         private PartyDescriptor? _to;
         private DateTime _date = DateTime.Today;
         private string? _subject;
+        private Action<DocumentDescriptor>? _protection;
         private string? _salutation;
         private string? _closing;
         private byte[]? _signature;
@@ -326,6 +327,22 @@ namespace FreePdf.Documents
             return this;
         }
 
+        /// <summary>
+        /// Protects the PDF with a password, encrypting it with AES (the PDF standard security handler).
+        /// </summary>
+        /// <param name="userPassword">The password that opens it; an empty string opens without one, with the <paramref name="permissions"/> still applying.</param>
+        /// <param name="ownerPassword">The password that lifts every restriction. Null uses a random one nobody knows.</param>
+        /// <param name="permissions">What someone with the user password may do (default: everything).</param>
+        /// <param name="algorithm">AES-256 (the default) or AES-128 for older readers.</param>
+        public Letter Encrypt(string userPassword, string? ownerPassword = null,
+            PdfPermissions permissions = PdfPermissions.All, PdfEncryption algorithm = PdfEncryption.Aes256)
+        {
+            Action<DocumentDescriptor> protect = d => d.Encrypt(userPassword, ownerPassword, permissions, algorithm);
+            Document.Create(protect); // checks the arguments now rather than when the PDF is generated
+            _protection = protect;
+            return this;
+        }
+
         /// <summary>Changes colours, font, page size or margins.</summary>
         public Letter Theme(Action<DocumentTheme> theme)
         {
@@ -378,6 +395,8 @@ namespace FreePdf.Documents
                 {
                     d.Author(_from.NameValue);
                 }
+
+                _protection?.Invoke(d);
 
                 d.Page(page =>
                 {

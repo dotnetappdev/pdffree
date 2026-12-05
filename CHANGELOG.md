@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [0.1.0] - Unreleased
 
 ### Fixed
+- AES encryption and decryption now work in Blazor WebAssembly, where .NET has no AES: FreePdf uses its own managed AES there. Before this, opening an AES-encrypted PDF in the browser failed.
+- Reading AES-256 PDFs: passwords are normalised (NFKC) as the PDF 2.0 SASLprep profile asks.
 - Demo: `dotnet run` (Development environment) failed at startup because a singleton depended on the scoped `HttpClient`.
 
 ### Changed
@@ -12,6 +14,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Demo: every PDF is in English. The e-invoice is now from an Irish company (EUR, 23% VAT, English labels), the German fee notice is replaced by an English licence fee notice in the same window-envelope layout, the invoice's language menu offers UK and US English only, and the Unicode line on the text page uses English words. Amounts and decimals in the tables, annual report and shipping labels no longer follow the visitor's browser language (a German browser showed "52,05 €" for "£52.05").
 
 ### Added
+- `FreePdf.Layout`: password protection. `DocumentDescriptor.Encrypt(userPassword, ownerPassword, permissions, algorithm)` encrypts the PDF with the standard security handler, using AES-256 (revision 6, the default) or AES-128 (revision 4). Strings and streams are encrypted, attachments included. `PdfPermissions` sets what readers with the user password may do. A null owner password gives a random one, so the restrictions cannot be lifted. `Invoice`, `Quote`, `Receipt`, `CreditNote`, `PurchaseOrder` and `Letter` have `.Encrypt(...)` too. It cannot be combined with PDF/A or e-invoices. The demo has a *Password protection* page.
 - `FreePdf.Documents`: a list of lines in one call on every document type. `Items(IEnumerable<LineItem>)`, `Items(params LineItem[])` and `Items(source, row => new LineItem(...))` sit next to the existing `Item(...)`; `LineItem` has description, detail, quantity, unit, unit price, tax rate, discount and unit code, checked like the fluent line.
 - `FreePdf.Documents`: `PurchaseOrder`, with `From`, `Supplier`, `DeliverTo` and `DeliverBy`, in all four label languages. The demo's quotes page has a 14-line purchase order, and its invoice, quote, receipt, credit note and e-invoice samples build their lines from lists.
 - Demo: every PDF shows the code that built it under the preview, as the QuickGrid samples do. Only the method behind that PDF and what it uses are shown (on pages with several letters, the selected one), with a *Whole file* switch and a *Copy* button. The *C# document* tab follows the same PDF. The quote, receipt and credit note samples are now separate methods.

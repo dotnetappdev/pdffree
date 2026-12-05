@@ -115,6 +115,8 @@ namespace FreePdf.Layout
 
         internal PdfAConformance? Conformance { get; private set; }
 
+        internal EncryptionSettings? Encryption { get; private set; }
+
         internal List<Attachment> Attachments { get; } = new List<Attachment>();
 
         internal List<string> CustomXmpValue { get; } = new List<string>();
@@ -177,6 +179,73 @@ namespace FreePdf.Layout
         {
             Conformance = conformance;
             return this;
+        }
+
+        /// <summary>
+        /// Encrypts the PDF with the standard security handler, so it opens only with a password.
+        /// </summary>
+        /// <param name="userPassword">
+        /// The password that opens the document. An empty string lets anyone open it, while the
+        /// <paramref name="permissions"/> still apply.
+        /// </param>
+        /// <param name="ownerPassword">
+        /// The password that opens it with every permission, to change or remove the protection. Null (the
+        /// default) uses a random owner password nobody knows, so the restrictions cannot be lifted.
+        /// </param>
+        /// <param name="permissions">What someone with the user password may do (default: everything).</param>
+        /// <param name="algorithm">The cipher (default: AES-256).</param>
+        /// <remarks>
+        /// PDF/A does not allow encryption, so this cannot be combined with <see cref="PdfA"/>. Encrypted files
+        /// differ on every run, even with a fixed <see cref="CreationDate"/>, because each is given a new key.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// d.Encrypt("open-sesame", "owner-secret", PdfPermissions.Print | PdfPermissions.PrintHighQuality);
+        /// </code>
+        /// </example>
+        public DocumentDescriptor Encrypt(string userPassword, string? ownerPassword = null,
+            PdfPermissions permissions = PdfPermissions.All, PdfEncryption algorithm = PdfEncryption.Aes256)
+        {
+            if (userPassword == null)
+            {
+                throw new ArgumentNullException(nameof(userPassword), "Give a user password, or an empty string to open without one.");
+            }
+
+            if ((permissions & ~PdfPermissions.All) != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(permissions), "Unknown permission flags.");
+            }
+
+            if (algorithm != PdfEncryption.Aes256 && algorithm != PdfEncryption.Aes128)
+            {
+                throw new ArgumentOutOfRangeException(nameof(algorithm));
+            }
+
+            if (algorithm == PdfEncryption.Aes128 && (!IsLatin1(userPassword) || !IsLatin1(ownerPassword)))
+            {
+                throw new ArgumentException("AES-128 passwords can only use Latin-1 characters; use AES-256 for others.", nameof(algorithm));
+            }
+
+            if (ownerPassword != null && ownerPassword.Length == 0)
+            {
+                throw new ArgumentException("The owner password cannot be empty; pass null for a random one.", nameof(ownerPassword));
+            }
+
+            Encryption = new EncryptionSettings(userPassword, ownerPassword, permissions, algorithm);
+            return this;
+        }
+
+        private static bool IsLatin1(string? text)
+        {
+            foreach (var c in text ?? string.Empty)
+            {
+                if (c > 0xFF)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>

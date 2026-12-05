@@ -315,16 +315,7 @@ namespace FreePdf.Parsing.Security
                     Buffer.BlockCopy(block, 0, k1, i * block.Length, block.Length);
                 }
 
-                byte[] e;
-                using (var aes = Aes.Create())
-                {
-                    aes.Mode = CipherMode.CBC;
-                    aes.Padding = PaddingMode.None;
-                    aes.Key = Slice(k, 0, 16);
-                    aes.IV = Slice(k, 16, 16);
-                    using var enc = aes.CreateEncryptor();
-                    e = enc.TransformFinalBlock(k1, 0, k1.Length);
-                }
+                var e = FreePdf.Internal.AesCipher.EncryptCbc(Slice(k, 0, 16), Slice(k, 16, 16), k1, pad: false);
 
                 var mod = 0;
                 for (var i = 0; i < 16; i++)
@@ -369,14 +360,7 @@ namespace FreePdf.Parsing.Security
 
         private static byte[] AesNoPadDecrypt(byte[] key, byte[] data)
         {
-            using var aes = Aes.Create();
-            aes.Mode = CipherMode.CBC;
-            aes.Padding = PaddingMode.None;
-            aes.Key = key;
-            aes.IV = new byte[16];
-            using var dec = aes.CreateDecryptor();
-            var length = data.Length & ~15;
-            return dec.TransformFinalBlock(data, 0, length);
+            return FreePdf.Internal.AesCipher.DecryptCbc(key, new byte[16], data, 0, data.Length);
         }
 
         /// <summary>AES-CBC with the IV in the first 16 bytes and PKCS#5 padding (tolerating bad padding).</summary>
@@ -387,14 +371,7 @@ namespace FreePdf.Parsing.Security
                 return Array.Empty<byte>();
             }
 
-            using var aes = Aes.Create();
-            aes.Mode = CipherMode.CBC;
-            aes.Padding = PaddingMode.None;
-            aes.Key = key;
-            aes.IV = Slice(data, 0, 16);
-            using var dec = aes.CreateDecryptor();
-            var length = (data.Length - 16) & ~15;
-            var plain = dec.TransformFinalBlock(data, 16, length);
+            var plain = FreePdf.Internal.AesCipher.DecryptCbc(key, Slice(data, 0, 16), data, 16, data.Length - 16);
             var pad = plain.Length > 0 ? plain[plain.Length - 1] : 0;
             if (pad >= 1 && pad <= 16 && pad <= plain.Length)
             {
@@ -451,7 +428,7 @@ namespace FreePdf.Parsing.Security
 
         private static byte[] Utf8Password(string? password)
         {
-            var bytes = Encoding.UTF8.GetBytes(password ?? string.Empty);
+            var bytes = Encoding.UTF8.GetBytes((password ?? string.Empty).Normalize(NormalizationForm.FormKC)); // SASLprep's normalisation
             return bytes.Length > 127 ? Slice(bytes, 0, 127) : bytes;
         }
 

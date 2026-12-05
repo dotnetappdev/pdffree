@@ -1,0 +1,35 @@
+@page "/password-protection"
+@using FreePdf.Layout
+
+<PageHeader Title="Password protection">
+    <code>Encrypt(userPassword, ownerPassword, permissions)</code> encrypts the PDF with AES-256 (or AES-128 for older
+    readers) using the standard PDF security handler, so it opens in Adobe Reader, browsers and other viewers. The user
+    password opens it; the owner password lifts the restrictions on printing, copying and changes.
+    <code>Invoice</code>, <code>Quote</code>, <code>Receipt</code>, <code>Letter</code> and the others take the same
+    <code>Encrypt(...)</code>. Press <em>Open</em> or <em>Download PDF</em> and your viewer asks for the password.
+</PageHeader>
+
+<DemoFrame Generate="() => SecuritySample.Build(_options)" Password="@OpenWith" SourceFile="SecuritySample.cs" FileName="salary-review-protected.pdf">
+    <Options>
+        <Field Label="User password (opens it)"><input @bind="_options.UserPassword" placeholder="empty: anyone can open it" /></Field>
+        <Field Label="Owner password (allows everything)"><input @bind="_options.OwnerPassword" placeholder="empty: random" /></Field>
+        <Field Label="Encryption">
+            <select @bind="_options.Algorithm">
+                <option value="@PdfEncryption.Aes256">AES-256 (recommended)</option>
+                <option value="@PdfEncryption.Aes128">AES-128 (older readers)</option>
+            </select>
+        </Field>
+        <div class="field"><span>With the user password, readers may</span></div>
+        <label class="check"><input type="checkbox" @bind="_options.AllowPrint" /> Print</label>
+        <label class="check"><input type="checkbox" @bind="_options.AllowCopy" /> Copy text</label>
+        <label class="check"><input type="checkbox" @bind="_options.AllowModify" /> Change pages</label>
+        <label class="check"><input type="checkbox" @bind="_options.AllowAnnotate" /> Comment and fill in forms</label>
+    </Options>
+</DemoFrame>
+
+@code {
+    private readonly SecurityOptions _options = new();
+
+    // The preview opens the file the way a reader would: with the user password, or the owner's when there is none.
+    private string? OpenWith => string.IsNullOrEmpty(_options.UserPassword) ? null : _options.UserPassword;
+}

@@ -136,6 +136,26 @@ Document.Create(doc => doc
 
 PDF/A mode writes the XMP metadata (kept in step with the document info) and an sRGB ICC output intent. It refuses content that PDF/A forbids, such as CMYK JPEGs with an RGB intent. A validator such as veraPDF has not yet been run against this output; see [Verification](#verification).
 
+### Password protection
+
+```csharp
+Document.Create(doc => doc
+    .Encrypt("open-sesame",                                        // the user password opens it ("" opens without one)
+        "owner-secret",                                            // the owner password lifts every restriction (null: random)
+        PdfPermissions.Print | PdfPermissions.PrintHighQuality)    // what user-password readers may do (default: All)
+    .Page(page => ...));
+
+Invoice.Create("INV-2026-0042")./* ... */.Encrypt("INV-2026-0042").GeneratePdf();   // invoices, quotes, receipts, letters too
+```
+
+`Encrypt` uses the standard security handler, so the file opens in Adobe Reader, browsers and other viewers:
+- **Cipher:** AES-256 (PDF 2.0, revision 6) is the default. `PdfEncryption.Aes128` (PDF 1.6, revision 4) is there for older readers.
+- **What is encrypted:** every string and stream in the file is encrypted with a fresh key each time, including the text, fonts, images, document info, link targets and attachments.
+- **Permissions:** the `PdfPermissions` flags are printing, high-quality printing, copying, changing, annotating, filling in forms, accessibility and assembling pages. Viewers enforce these flags themselves: they are a request to the viewer, not a lock.
+- **Limits:** PDF/A does not allow encryption, so `Encrypt` cannot be combined with `PdfA()` or an e-invoice. Encrypted output differs on every run, even with a fixed `CreationDate`.
+- **Verification:** the tests read the files back with FreePdf's own reader. The output also opens in poppler (`pdfinfo`, `pdftotext`) and pypdf with the right password and is refused with the wrong one.
+- **In the browser:** in Blazor WebAssembly, where .NET has no AES, FreePdf falls back to its own AES implementation.
+
 ![QR codes and barcodes in the demo](docs/images/demo-barcodes.png)
 
 ### Shapes and charts
@@ -385,7 +405,7 @@ The demo has five: a clinic letter to the GP, a discharge summary, an urgent GP 
 |---|---|
 | File structure | PDF 1.0–2.0, xref tables and streams, hybrid files, incremental updates, object streams, repair of broken xref tables by scanning |
 | Filters | Flate (with PNG/TIFF predictors), LZW, ASCII85, ASCIIHex, RunLength, DCT (JPEG) |
-| Encryption | Standard security handler R2–R6: RC4 40/128-bit, AES-128, AES-256; user and owner passwords |
+| Encryption | Reads the standard security handler R2–R6 (RC4 40/128-bit, AES-128, AES-256) with user and owner passwords; writes AES-128 (R4) and AES-256 (R6) |
 | Fonts | Embedded TrueType, CFF (including CID-keyed), Type 1 and Type 3; simple and composite (Type0) fonts; encodings, `Differences`, CMaps and `ToUnicode` |
 | Standard 14 fonts | Drawn with the bundled [Liberation](https://github.com/liberationfonts/liberation-fonts) fonts, which have the same metrics as Helvetica, Times and Courier |
 | Graphics | Paths, dashes, caps and joins, clipping (including text clipping), all text render modes, form XObjects, transparency groups, constant alpha, blend modes |
@@ -516,7 +536,7 @@ The examples:
 - English letters: a payment reminder, job offer, complaint reply, rent increase notice and reference in British English, and an American business letter;
 - medical letters: a clinic letter to a GP, a discharge summary, an urgent referral, an appointment letter with a reply slip and a blood results letter with a trend chart, each in normal or large print;
 - government letters: a council tax bill with a tear-off payment slip, a tax notice, a benefit decision with a protective marking, and a licence fee notice with a SEPA QR code;
-- layout: text and fonts, tables and pagination, rows, columns and images, QR codes and barcodes, and shapes and charts;
+- layout: text and fonts, tables and pagination, rows, columns and images, QR codes and barcodes, shapes and charts, and password protection;
 - complex PDFs: a bank statement, annual report, product catalogue, event tickets, shipping labels, certificates, a payslip, a lab report, a contract and a rota calendar;
 - a PDF viewer that opens any file and shows its pages, text, metadata and attachments.
 

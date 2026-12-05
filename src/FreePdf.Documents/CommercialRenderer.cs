@@ -30,6 +30,16 @@ namespace FreePdf.Documents
                     d.Author(doc.SellerValue!.NameValue!);
                 }
 
+                if (doc.Protection != null)
+                {
+                    if (doc.EInvoiceValue != null)
+                    {
+                        throw new InvalidOperationException("An e-invoice is PDF/A, which does not allow encryption; remove Encrypt() or EInvoice().");
+                    }
+
+                    doc.Protection(d);
+                }
+
                 if (doc.EInvoiceValue is EInvoiceProfile profile)
                 {
                     var xml = doc.EInvoiceXml(profile)

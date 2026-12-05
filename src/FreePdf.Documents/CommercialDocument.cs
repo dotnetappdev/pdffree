@@ -96,6 +96,8 @@ namespace FreePdf.Documents
 
         internal EInvoiceProfile? EInvoiceValue { get; private set; }
 
+        internal Action<DocumentDescriptor>? Protection { get; private set; }
+
         /// <summary>The e-invoice XML for this document, or null when it is not an e-invoice.</summary>
         internal virtual string? EInvoiceXml(EInvoiceProfile profile) => null;
 
@@ -457,6 +459,23 @@ namespace FreePdf.Documents
         public TSelf Title(string title)
         {
             TitleOverride = title;
+            return This;
+        }
+
+        /// <summary>
+        /// Protects the PDF with a password, encrypting it with AES (the PDF standard security handler).
+        /// </summary>
+        /// <param name="userPassword">The password that opens it; an empty string opens without one, with the <paramref name="permissions"/> still applying.</param>
+        /// <param name="ownerPassword">The password that lifts every restriction. Null uses a random one nobody knows.</param>
+        /// <param name="permissions">What someone with the user password may do (default: everything).</param>
+        /// <param name="algorithm">AES-256 (the default) or AES-128 for older readers.</param>
+        /// <remarks>E-invoices are PDF/A, which does not allow encryption, so this cannot be combined with <c>EInvoice()</c>.</remarks>
+        public TSelf Encrypt(string userPassword, string? ownerPassword = null,
+            PdfPermissions permissions = PdfPermissions.All, PdfEncryption algorithm = PdfEncryption.Aes256)
+        {
+            Action<DocumentDescriptor> protect = d => d.Encrypt(userPassword, ownerPassword, permissions, algorithm);
+            Document.Create(protect); // checks the arguments now rather than when the PDF is generated
+            Protection = protect;
             return This;
         }
 

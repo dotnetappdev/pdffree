@@ -13,11 +13,13 @@ namespace FreePdf.Layout.Writing
         private static readonly Encoding Latin1 = Encoding.GetEncoding(28591);
         private readonly Stream _stream;
         private readonly List<long> _offsets = new List<long>();
+        private readonly PdfEncryptor? _encryptor;
         private long _position;
 
-        public PdfOutput(Stream stream)
+        public PdfOutput(Stream stream, PdfEncryptor? encryptor = null)
         {
             _stream = stream;
+            _encryptor = encryptor;
             Write("%PDF-1.7\n");
             WriteBytes(new byte[] { (byte)'%', 0xE2, 0xE3, 0xCF, 0xD3, (byte)'\n' });
         }
@@ -32,13 +34,19 @@ namespace FreePdf.Layout.Writing
         public void WriteObject(int number, string body)
         {
             Begin(number);
-            Write(body);
+            Write(_encryptor == null ? body : _encryptor.EncryptStrings(body, number));
             Write("\nendobj\n");
         }
 
         /// <summary>Writes a stream object; <paramref name="dictionary"/> is the dictionary's contents without /Length.</summary>
         public void WriteStream(int number, string dictionary, byte[] data)
         {
+            if (_encryptor != null)
+            {
+                dictionary = _encryptor.EncryptStrings(dictionary, number);
+                data = _encryptor.Encrypt(data, number);
+            }
+
             Begin(number);
             Write($"<<{dictionary} /Length {data.Length}>>\nstream\n");
             WriteBytes(data);
@@ -47,6 +55,18 @@ namespace FreePdf.Layout.Writing
 
         public void Finish(int catalog, int info, byte[] id)
         {
+            var encrypt = string.Empty;
+            if (_encryptor != null)
+            {
+                // The encryption dictionary itself is never encrypted, and the file key depends on this /ID.
+                var number = Reserve();
+                Begin(number);
+                Write(_encryptor.Dictionary);
+                Write("\nendobj\n");
+                encrypt = $" /Encrypt {number} 0 R";
+                id = _encryptor.Id;
+            }
+
             var xref = _position;
             var sb = new StringBuilder();
             sb.Append("xref\n0 ").Append(_offsets.Count + 1).Append("\n0000000000 65535 f \n");
@@ -61,7 +81,7 @@ namespace FreePdf.Layout.Writing
             }
 
             var hex = HexString(id);
-            sb.Append($"trailer\n<</Size {_offsets.Count + 1} /Root {catalog} 0 R /Info {info} 0 R /ID [{hex} {hex}]>>\nstartxref\n{xref}\n%%EOF\n");
+            sb.Append($"trailer\n<</Size {_offsets.Count + 1} /Root {catalog} 0 R /Info {info} 0 R{encrypt} /ID [{hex} {hex}]>>\nstartxref\n{xref}\n%%EOF\n");
             Write(sb.ToString());
             _stream.Flush();
         }

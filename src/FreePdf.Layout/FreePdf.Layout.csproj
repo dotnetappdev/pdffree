@@ -15,5 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Shared\Md5.cs" Link="Shared\Md5.cs" />
+    <Compile Include="..\Shared\AesCipher.cs" Link="Shared\AesCipher.cs" />
   </ItemGroup>
 </Project>

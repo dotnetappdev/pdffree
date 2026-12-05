@@ -148,6 +148,9 @@
 
     [Parameter] public string FileName { get; set; } = "freepdf-sample.pdf";
 
+    /// <summary>The password the preview opens an encrypted PDF with.</summary>
+    [Parameter] public string? Password { get; set; }
+
     [Parameter] public RenderFragment? Options { get; set; }
 
     [Parameter] public string? ExtraTitle { get; set; }
@@ -202,7 +205,7 @@
             _pdf = Generate();
             _milliseconds = watch.ElapsedMilliseconds;
             _pages.Clear();
-            using var doc = PdfFile.Load(_pdf);
+            using var doc = PdfFile.Load(_pdf, new PdfLoadOptions { Password = Password });
             var renderer = new SkiaPdfRenderer();
             var count = Math.Min(doc.PageCount, MaxPreviewPages);
             _morePages = doc.PageCount - count;
