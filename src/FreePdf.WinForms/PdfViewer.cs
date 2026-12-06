@@ -57,6 +57,7 @@ namespace FreePdf.WinForms
         private IReadOnlyList<(double Width, double Height)> _sizes = Array.Empty<(double, double)>();
         private ViewerLayout _layout;
         private int _pageIndex;
+        private int? _pendingPage; // a page to scroll to once the viewer is on screen
         private double _zoom = 1;
         private PdfZoomMode _zoomMode = PdfZoomMode.FitWidth;
         private PdfViewMode _viewMode = PdfViewMode.Continuous;
@@ -326,6 +327,8 @@ namespace FreePdf.WinForms
             }
             else
             {
+                // Windows Forms does not scroll a control that is not on screen yet, so remember the page until it is.
+                _pendingPage = _canvas.Visible ? (int?)null : index;
                 _canvas.AutoScrollPosition = new Point(-_canvas.AutoScrollPosition.X, _layout.OffsetOf(index, _pageSpacing));
                 SetPage(index);
             }
@@ -443,6 +446,20 @@ namespace FreePdf.WinForms
             }
 
             _canvas.Invalidate();
+        }
+
+        /// <summary>Called by the canvas when it is shown: scrolls to a page chosen while it was hidden.</summary>
+        internal void OnCanvasShown()
+        {
+            if (_pendingPage is int page && _canvas.Visible)
+            {
+                _pendingPage = null;
+                if (_document != null && _viewMode == PdfViewMode.Continuous)
+                {
+                    _canvas.AutoScrollPosition = new Point(-_canvas.AutoScrollPosition.X, _layout.OffsetOf(page, _pageSpacing));
+                    _canvas.Invalidate();
+                }
+            }
         }
 
         /// <summary>Called by the canvas when its size changes: fit modes follow it.</summary>
@@ -590,6 +607,7 @@ namespace FreePdf.WinForms
 
             _sizes = sizes;
             _pageIndex = 0;
+            _pendingPage = null;
             Relayout(keepPosition: false);
             _canvas.AutoScrollPosition = Point.Empty;
             UpdateToolbar();

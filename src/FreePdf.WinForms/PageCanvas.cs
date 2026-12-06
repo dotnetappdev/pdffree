@@ -93,6 +93,12 @@ namespace FreePdf.WinForms
             _viewer.OnCanvasScrolled();
         }
 
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            _viewer.OnCanvasShown();
+        }
+
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);

@@ -12,7 +12,7 @@ using NUnit.Framework;
 
 namespace FreePdf.WinForms.Tests
 {
-    /// <summary>The Windows Forms viewer, driven in a hidden form on an STA thread as an app would use it.</summary>
+    /// <summary>The Windows Forms viewer, driven in a form off screen on an STA thread as an app would use it.</summary>
     [TestFixture]
     [Apartment(ApartmentState.STA)]
     public class PdfViewerTests
@@ -50,8 +50,8 @@ namespace FreePdf.WinForms.Tests
             _form = new Form { ClientSize = new Size(900, 700), ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-2000, -2000) };
             _viewer = new PdfViewer { Dock = DockStyle.Fill };
             _form.Controls.Add(_viewer);
-            _form.CreateControl();
-            _viewer.CreateControl();
+            _form.Show(); // off screen; Windows Forms only scrolls and paints controls that are shown
+            Application.DoEvents();
         }
 
         [TearDown]
@@ -118,6 +118,23 @@ namespace FreePdf.WinForms.Tests
         }
 
         [Test]
+        public void GoToPage_BeforeTheFormIsShown_ScrollsThereWhenItIs()
+        {
+            using var form = new Form { ClientSize = new Size(900, 700), ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-2000, -2000) };
+            var viewer = new PdfViewer { Dock = DockStyle.Fill };
+            form.Controls.Add(viewer);
+            viewer.Open(Pdf());
+            viewer.GoToPage(3);
+            Assert.That(viewer.PageIndex, Is.EqualTo(3));
+
+            form.Show();
+            Application.DoEvents();
+
+            Assert.That(viewer.ScrollY, Is.EqualTo(viewer.ViewLayout.OffsetOf(3, viewer.PageSpacing)));
+            Assert.That(viewer.PageIndex, Is.EqualTo(3));
+        }
+
+        [Test]
         public void SinglePageMode_ShowsOnePageAtATime()
         {
             _viewer.Open(Pdf());
@@ -164,7 +181,7 @@ namespace FreePdf.WinForms.Tests
             using var shot = Snapshot();
             var page = _viewer.ViewLayout.PageBounds(0);
             var red = shot.GetPixel(page.X + 20, page.Y + 20);
-            var white = shot.GetPixel(page.X + page.Width - 20, page.Y + page.Height - 20);
+            var white = shot.GetPixel(page.X + page.Width - 20, page.Y + 20); // top right: the page is taller than the view
             var background = shot.GetPixel(2, 2);
 
             Assert.That(red.R, Is.GreaterThan(200));
