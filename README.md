@@ -492,7 +492,7 @@ viewer.PageIndexChanged += (s, e) => status.Text = $"Page {viewer.PageIndex + 1}
 - **Passwords:** encrypted PDFs raise `PasswordRequired`, or the viewer asks the user itself.
 - **Bitmaps:** `page.ToBitmap(dpi)` renders any page to a `System.Drawing.Bitmap`, for a `PictureBox` or saving to a file.
 
-[`samples/FreePdf.WinFormsViewer`](samples/FreePdf.WinFormsViewer) is a small viewer app built on it. It opens files from the menu, by drag and drop or from the command line, has print preview, and opens generated samples, one of them password-protected.
+[`samples/FreePdf.WinFormsDemo`](samples/FreePdf.WinFormsDemo) is a .NET 10 demo app built on it. A list on the left holds example documents generated with FreePdf (a three-page invoice, a report with a landscape page and charts, a letter, and a password-protected file whose password is `secret`) and the files you open. On the right are page thumbnails, the document's details and the current page's text. It opens files from the menu, by drag and drop or from the command line, and can save a copy, print and show a print preview.
 
 ## Bring your own engine
 
@@ -514,7 +514,7 @@ The demos are separate **apps** in `samples/`. They are not part of any package,
 | [`samples/FreePdf.Samples`](samples/FreePdf.Samples) | Console app that writes an invoice, quote, receipt, DIN 5008 letter and layout showcase | .NET 10 |
 | [`samples/FreePdf.WebForms`](samples/FreePdf.WebForms) | ASP.NET Web Forms page that previews (`.ashx` handler) and downloads a generated invoice | .NET Framework 4.8 |
 | [`samples/FreePdf.Web`](samples/FreePdf.Web) | ASP.NET Core site with `<pdf-viewer>` on a Razor Page and in an MVC view | .NET 10 |
-| [`samples/FreePdf.WinFormsViewer`](samples/FreePdf.WinFormsViewer) | Windows Forms PDF viewer app built on the `PdfViewer` control | .NET 10 (Windows) |
+| [`samples/FreePdf.WinFormsDemo`](samples/FreePdf.WinFormsDemo) | Windows Forms demo app: the `PdfViewer` control with example documents, thumbnails, details and text panels | .NET 10 (Windows) |
 
 ### 1. Get the packages
 
@@ -558,7 +558,7 @@ dotnet run
 **Windows Forms viewer** (Windows only). It opens a generated invoice. You can also pass a PDF to open:
 
 ```bash
-dotnet run --project samples/FreePdf.WinFormsViewer -- path/to/file.pdf
+dotnet run --project samples/FreePdf.WinFormsDemo -- path/to/file.pdf
 ```
 
 **Web Forms** (Windows only, since it needs .NET Framework 4.8 and IIS Express). Build it, then serve the project folder and open http://localhost:8080/Default.aspx:

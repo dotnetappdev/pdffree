@@ -21,7 +21,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   - **Printing and text:** printing with page ranges, a `PrintDocument` for print preview, and copying a page's text.
   - **Passwords:** encrypted PDFs raise a `PasswordRequired` event or prompt the user.
   - **Bitmaps:** `PdfPage.ToBitmap(dpi)` renders a page to a `System.Drawing.Bitmap`.
-  - **Sample:** `samples/FreePdf.WinFormsViewer`.
+  - **Sample:** `samples/FreePdf.WinFormsDemo`, a .NET 10 demo app with example documents, page thumbnails, document details and page text.
 - `FreePdf.AspNetCore`: a `<pdf-viewer>` tag helper for Razor Pages and MVC. It shows every page in a scrolling area with page and zoom controls (fit width, fit page, 25% to 400%), continuous or single-page view and an optional Download link. Page images load as they scroll into view at the screen's resolution. `MapFreePdf()` serves its script and stylesheet, which have no dependencies. Sample: `samples/FreePdf.Web`, with a Razor Page and an MVC view.
 - Demo: the *Open a PDF* page has a *Viewer component* tab running FreePdf.Blazor's `<PdfViewer>` in WebAssembly.
 - `FreePdf.Layout`: password protection. `DocumentDescriptor.Encrypt(userPassword, ownerPassword, permissions, algorithm)` encrypts the PDF with the standard security handler, using AES-256 (revision 6, the default) or AES-128 (revision 4). Strings and streams are encrypted, attachments included. `PdfPermissions` sets what readers with the user password may do. A null owner password gives a random one, so the restrictions cannot be lifted. `Invoice`, `Quote`, `Receipt`, `CreditNote`, `PurchaseOrder` and `Letter` have `.Encrypt(...)` too. It cannot be combined with PDF/A or e-invoices. The demo has a *Password protection* page.

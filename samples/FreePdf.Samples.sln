@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreePdf.Demo", "FreePdf.Dem
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreePdf.WebForms", "FreePdf.WebForms\FreePdf.WebForms.csproj", "{F031D89A-B0B8-4757-992A-0BBADEBE02FE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreePdf.WinFormsViewer", "FreePdf.WinFormsViewer\FreePdf.WinFormsViewer.csproj", "{68A97CE9-D02A-4028-BEC4-C4C434568BA6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreePdf.WinFormsDemo", "FreePdf.WinFormsDemo\FreePdf.WinFormsDemo.csproj", "{68A97CE9-D02A-4028-BEC4-C4C434568BA6}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreePdf.Web", "FreePdf.Web\FreePdf.Web.csproj", "{918D2864-CCA5-463E-B9FB-ED7DB927CC9D}"
 EndProject

@@ -1,14 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    A small Windows Forms PDF viewer built on the FreePdf.WinForms package: open files (menu, drag and drop or the
-    command line), browse, zoom and print them, and open generated sample documents, one of them password-protected.
-    It builds on any OS with dotnet build; running it needs Windows:
-      dotnet run (in this folder), optionally followed by a PDF path after a double dash
+    The FreePdf Windows Forms demo (.NET 10): opens and views PDFs with the PdfViewer control from the
+    FreePdf.WinForms package, with a document list, page thumbnails, document details and page text.
+    It builds on any OS with dotnet build; running it needs Windows. Run it with dotnet run in this folder,
+    optionally followed by a double dash and the path of a PDF to open.
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
