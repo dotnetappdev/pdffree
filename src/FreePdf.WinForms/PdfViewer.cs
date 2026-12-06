@@ -274,6 +274,29 @@ namespace FreePdf.WinForms
 
         internal int ScrollY => -_canvas.AutoScrollPosition.Y;
 
+        /// <summary>Whether every page in view has been rendered at its current size (for tests).</summary>
+        internal bool PagesInViewReady
+        {
+            get
+            {
+                if (_document == null)
+                {
+                    return true;
+                }
+
+                foreach (var page in _layout.VisiblePages(ScrollY, _canvas.ClientSize.Height))
+                {
+                    var (width, height) = ViewerLayout.RenderSize(_layout.PageBounds(page), MaxPagePixels);
+                    if (!_renderErrors.ContainsKey(page) && !_cache.HasExactly(page, width, height))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
         private int Dpi => _canvas.ScreenDpi;
 
         /// <summary>

@@ -73,7 +73,8 @@ namespace FreePdf.WinForms.Tests
             {
                 _viewer.DrawToBitmap(bitmap, new Rectangle(Point.Empty, _viewer.Size));
                 Application.DoEvents();
-                if (!PagesPending() || watch.Elapsed > TimeSpan.FromSeconds(20))
+                // Each paint asks for the pages still missing, so keep painting until all of them are in.
+                if (_viewer.PagesInViewReady || watch.Elapsed > TimeSpan.FromSeconds(20))
                 {
                     _viewer.DrawToBitmap(bitmap, new Rectangle(Point.Empty, _viewer.Size));
                     return bitmap;
@@ -83,11 +84,6 @@ namespace FreePdf.WinForms.Tests
             }
         }
 
-        private bool PagesPending()
-        {
-            var rendering = (HashSet<int>)typeof(PdfViewer).GetField("_rendering", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(_viewer)!;
-            return rendering.Count > 0;
-        }
 
         [Test]
         public void Open_ShowsTheDocument_AndRaisesDocumentLoaded()
