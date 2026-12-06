@@ -55,7 +55,14 @@ namespace FreePdf.WinForms.Tests
         }
 
         [TearDown]
-        public void TearDown() => _form.Dispose();
+        public void TearDown()
+        {
+            // Handle queued messages first, such as the settings broadcast printing can cause, so none arrives
+            // while the controls are being disposed.
+            _form.Hide();
+            Application.DoEvents();
+            _form.Dispose();
+        }
 
         /// <summary>Paints the viewer until every page in view has been rendered, then returns what it shows.</summary>
         private Bitmap Snapshot()
