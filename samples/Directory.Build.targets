@@ -9,6 +9,11 @@
     <FreePdfUseProjects Condition="'$(FreePdfUseProjects)' == '' and '$(SolutionName)' == 'FreePdf'">true</FreePdfUseProjects>
   </PropertyGroup>
 
+  <!-- Using the projects, nothing comes from the local package folder (which may not exist yet): only nuget.org. -->
+  <PropertyGroup Condition="'$(FreePdfUseProjects)' == 'true'">
+    <RestoreSources>https://api.nuget.org/v3/index.json</RestoreSources>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(FreePdfUseProjects)' == 'true'">
     <_FreePdfPackage Include="FreePdf;FreePdf.AspNetCore;FreePdf.Blazor;FreePdf.WinForms" />
     <_OtherPackage Include="@(PackageReference)" Exclude="@(_FreePdfPackage)" />
