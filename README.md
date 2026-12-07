@@ -508,7 +508,7 @@ Everything in `src/` is a **library that ships as a NuGet package**. That includ
 
 The demos are separate **apps** in `samples/`. They are not part of any package.
 
-**The quickest way to run one:** open `FreePdf.sln` in Visual Studio, right-click a project in the *samples* folder (for example **FreePdf.WinFormsDemo**), choose *Set as Startup Project* and press F5. Opened from `FreePdf.sln`, the samples reference the library projects in `src/` directly, so there is nothing to build first.
+**The quickest way to run one:** open `FreePdf.sln` in Visual Studio, right-click a project in the *samples* folder (for example **FreePdf.WinFormsDemo**), choose *Set as Startup Project* and press F5. Opened from `FreePdf.sln`, the samples reference the library projects in `src/` directly, so there is nothing to build first. (The Blazor WebAssembly demo site, `FreePdf.Demo`, needs the `wasm-tools` workload, so it is only in `samples/FreePdf.Samples.sln`.)
 
 Built on their own or from their own solution, `samples/FreePdf.Samples.sln`, they reference the **FreePdf NuGet packages** (`<PackageReference Include="FreePdf" />`) exactly as your own app would. Steps 1 and 2 below cover that.
 
