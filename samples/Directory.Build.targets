@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    Opened from FreePdf.sln (in Visual Studio, or with dotnet build FreePdf.sln), the samples reference the
+    library projects in src/ instead of the FreePdf packages, so they run with no packages to build first and
+    pick up changes to the library straight away. Opened from FreePdf.Samples.sln, or built on their own, they
+    use the packages, exactly as your own app would. Force either with -p:FreePdfUseProjects=true or false.
+  -->
+  <PropertyGroup>
+    <FreePdfUseProjects Condition="'$(FreePdfUseProjects)' == '' and '$(SolutionName)' == 'FreePdf'">true</FreePdfUseProjects>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(FreePdfUseProjects)' == 'true'">
+    <_FreePdfPackage Include="FreePdf;FreePdf.AspNetCore;FreePdf.Blazor;FreePdf.WinForms" />
+    <_OtherPackage Include="@(PackageReference)" Exclude="@(_FreePdfPackage)" />
+    <_FreePdfPackageUsed Include="@(PackageReference)" Exclude="@(_OtherPackage)" />
+    <PackageReference Remove="@(_FreePdfPackageUsed)" />
+    <ProjectReference Include="@(_FreePdfPackageUsed->'$(MSBuildThisFileDirectory)../src/%(Identity)/%(Identity).csproj')" />
+  </ItemGroup>
+</Project>

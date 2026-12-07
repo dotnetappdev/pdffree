@@ -506,7 +506,11 @@ viewer.PageIndexChanged += (s, e) => status.Text = $"Page {viewer.PageIndex + 1}
 
 Everything in `src/` is a **library that ships as a NuGet package**. That includes `FreePdf.Blazor` and `FreePdf.AspNetCore`. They are class libraries because they are the Blazor component and the ASP.NET Core integration you add to *your* app. They are not demos, and you can't run them on their own.
 
-The demos are separate **apps** in `samples/`. They are not part of any package, and they reference the **FreePdf NuGet packages** (`<PackageReference Include="FreePdf" />`) exactly as your own app would, not the projects in `src/`. They have their own solution, `samples/FreePdf.Samples.sln`. `FreePdf.sln` at the root contains only the libraries and their tests.
+The demos are separate **apps** in `samples/`. They are not part of any package.
+
+**The quickest way to run one:** open `FreePdf.sln` in Visual Studio, right-click a project in the *samples* folder (for example **FreePdf.WinFormsDemo**), choose *Set as Startup Project* and press F5. Opened from `FreePdf.sln`, the samples reference the library projects in `src/` directly, so there is nothing to build first.
+
+Built on their own or from their own solution, `samples/FreePdf.Samples.sln`, they reference the **FreePdf NuGet packages** (`<PackageReference Include="FreePdf" />`) exactly as your own app would. Steps 1 and 2 below cover that.
 
 | Sample | What it is | Framework |
 |---|---|---|
